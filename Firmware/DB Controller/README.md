@@ -119,6 +119,34 @@ pio run -e devboard_nonet_buslog    # the same, without the network
 pio run -e devboard_core            # the core build: the bring-up ladder's first rung (below)
 ```
 
+**The versions it is built with** are pinned in [`platformio.ini`](platformio.ini), and PlatformIO fetches them on the
+first build. They are the ones that built `DB Controller.hex`:
+
+| What | PlatformIO's package | Version |
+|---|---|---|
+| The platform | `platformio/teensy` | 5.0.0 |
+| The Teensy's core and libraries (Teensyduino 1.59) | `platformio/framework-arduinoteensy` | 1.159.0 |
+| The compiler (Arm GCC 11.3.1) | `platformio/toolchain-gccarmnoneeabi-teensy` | 1.110301.0 |
+| PJRC's tools, the Teensy Loader app among them | `platformio/tool-teensy` | 1.159.0 |
+| The network library, QNEthernet | `ssilverman/QNEthernet` | 0.37.0 |
+
+A rebuild with them was checked against `DB Controller.hex` on a Mac, with PlatformIO Core 6.2.0 (2026-12-12).
+
+The same sources and versions give the same file, byte for byte: the image holds no build date, no commit and no
+folder of the computer it was built on. So a change that shouldn't alter the firmware, such as a corrected comment,
+can be proved harmless. Build it clean and compare it with the tracked file, in this folder:
+
+```
+rm -rf .pio/build
+pio run -e devboard
+cmp .pio/build/devboard/firmware.hex "DB Controller.hex" && echo "The same image"
+```
+
+If `cmp` reports a difference, the change reached the firmware, and it has to be tested on the board before it is
+released. The same goes for a newer version of anything in the table: a newer compiler gives different code from the
+same sources, and a core newer than 1.59 is refused by [`psram.cpp`](lib/hal/teensy/psram.cpp) until that file is
+checked against it.
+
 **The core build** ([`core/`](core/core.h)) is the first rung of the bring-up ladder: only the 6502 core, its RAM and
 ROM, the batches that run it against PHI2, and an agent on the Teensy's one USB serial port. No SD card, PSRAM,
 stand-in cards, cart, USB host, network or menu; each later rung adds one back. It carries its own memory images
@@ -146,8 +174,8 @@ and `pitflag early|late` change one thing at a time; `dbgregs` reads the core's 
 `main.cpp` in [`src/`](src/main.cpp) starts the pins, the SD card, USB host and the buttons, then the machine; the
 batches run from the PIT's interrupt, and `loop()` is everything else. The bus cycle's code is in the Teensy's
 instruction memory and the machine in its data memory; the command layer, which only `loop()` touches, is in
-RAM2. QNEthernet is pinned at 0.37.0. Built 2026-12-07: with the network, 281 KB of flash for code and 57 KB for
-data, RAM1 155 KB of variables and 276 KB of code (74 KB free for the stack); without it, 160 KB and 20 KB.
+RAM2. `DB Controller.hex`, with the network, takes 279 KB of flash for code and 56 KB for data, and in RAM1 157 KB for
+variables and 273 KB for code (67 KB free for the stack). Without the network, the flash is 160 KB and 19 KB.
 
 **A bus cycle to a real card** costs the Teensy about 1,150 of its clocks, nearly two `PHI2` periods, and the core
 can't run ahead past one. So a program that is busy on the video or sound card runs below 1 MHz, each such cycle
