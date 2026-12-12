@@ -91,6 +91,10 @@ try {
   await click('#stop')
   check(await until(`document.getElementById('state').textContent === 'Stopped'`), 'Stop')
   check((await net.command('info')).running === false, 'Stop, as the agent port sees it')
+  // Stop can come in the middle of an instruction, and a step then only finishes
+  // it, which can leave the PC as it was. So finish it first: the page's step is
+  // then a whole instruction.
+  await net.command('step')
   const pc = (await net.command('registers')).registers.pc
   await click('#step')
   check(await until(`document.getElementById('message').textContent.startsWith('Stepped')`), `Step: ${await message()}`)
