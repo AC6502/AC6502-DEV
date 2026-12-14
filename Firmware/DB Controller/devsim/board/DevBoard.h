@@ -104,6 +104,7 @@ class DevBoard : public BusHardware {
     // charges 60 + 4 x 8, and 8 more for a turn of the data pins.
     uint32_t costWrite = 8, costRead = 13, costNow = 1;
     uint32_t costPinCode = 60;
+    uint32_t costEvent = 700;        // taking a key or a joystick move (BUS_EVENT_MAX)
     uint32_t costCycle = 100;        // the core and the stand-ins, a cycle...
     uint32_t jitterCycle = 0;        // ...plus up to this, at random
     // Lateness, at random, from a seed: a batch woken up to `entry` late, each
@@ -151,6 +152,7 @@ class DevBoard : public BusHardware {
     void traceStop(uint32_t period) override;
     void spendCycle() override;
     void spendPinCode() override { step(costPinCode); }
+    void spendEvent() override { step(costEvent); }
 
   private:
     uint64_t T = 0;

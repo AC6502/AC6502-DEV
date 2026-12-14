@@ -1,174 +1,151 @@
 #include "GPIOKeyboardMatrixAttachment.h"
+#include "GPIOJoystickAttachment.h"
 #include "utilities.h"
 
-// Keyboard matrix mapping
-// Rows are PA0-PA7, Columns are PB0-PB7
-const uint8_t GPIOKeyboardMatrixAttachment::KEYBOARD_LAYOUT[8][8] = {
-  // PB0    PB1    PB2    PB3    PB4    PB5    PB6    PB7
-  {  '`',   '1',   '2',   '3',   '4',   '5',   '6',   '7'  }, // PA0
-  {  '8',   '9',   '0',   '-',   '=',   0x08,  0x1B,  0x09 }, // PA1 (BS=Backspace, ESC, TAB)
-  {  'q',   'w',   'e',   'r',   't',   'y',   'u',   'i'  }, // PA2
-  {  'o',   'p',   '[',   ']',   '\\',  0x1A,  0x00,  'a'  }, // PA3 (INS, CAPS LOCK placeholder)
-  {  's',   'd',   'f',   'g',   'h',   'j',   'k',   'l'  }, // PA4
-  {  ';',   '\'',  0x0D,  0x7F,  0x00,  'z',   'x',   'c'  }, // PA5 (ENTER, DEL, SHIFT placeholder)
-  {  'v',   'b',   'n',   'm',   ',',   '.',   '/',   0x1E }, // PA6 (UP)
-  {  0x00,  0x00,  0x00,  ' ',   0x00,  0x1C,  0x1F,  0x1D }  // PA7 (CTRL, META/GUI, ALT placeholders, SPACE, FN placeholder, LEFT, DOWN, RIGHT)
+#include <string.h>
+
+// Rows are PA0-PA7, columns are PB0-PB7
+static constexpr uint8_t LAYOUT[8][8] = {
+  // PB0         PB1       PB2       PB3   PB4           PB5   PB6       PB7
+  { '`',         '1',      '2',      '3',  '4',          '5',  '6',      '7'  }, // PA0
+  { '8',         '9',      '0',      '-',  '=',          0x08, 0x1B,     0x09 }, // PA1: ... BS, ESC, TAB
+  { 'Q',         'W',      'E',      'R',  'T',          'Y',  'U',      'I'  }, // PA2
+  { 'O',         'P',      '[',      ']',  '\\',         0x1A, KEY_NONE, 'A'  }, // PA3: ... INS, CAPS, A
+  { 'S',         'D',      'F',      'G',  'H',          'J',  'K',      'L'  }, // PA4
+  { ';',         '\'',     0x0D,     0x7F, KEY_MODIFIER, 'Z',  'X',      'C'  }, // PA5: ... ENTER, DEL, SHIFT, ...
+  { 'V',         'B',      'N',      'M',  ',',          '.',  '/',      0x1E }, // PA6: ... UP
+  { KEY_MODIFIER, KEY_NONE, KEY_NONE, ' ',  KEY_NONE,     0x1C, 0x1F,     0x1D }  // PA7: CTRL, META, ALT, SPACE, FN, LEFT, DOWN, RIGHT
 };
 
+const uint8_t GPIOKeyboardMatrixAttachment::KEYS[8][8] = {
+#define ROW(r) { LAYOUT[r][0], LAYOUT[r][1], LAYOUT[r][2], LAYOUT[r][3], LAYOUT[r][4], LAYOUT[r][5], LAYOUT[r][6], LAYOUT[r][7] }
+  ROW(0), ROW(1), ROW(2), ROW(3), ROW(4), ROW(5), ROW(6), ROW(7)
+#undef ROW
+};
+
+// Where each USB HID key is, row * 8 + column, worked out when this is compiled:
+// a key is handled as a batch of bus cycles starts, so it isn't searched for.
+#define NO_PLACE 0xFF
+#define PLACE(row, col) ((uint8_t)((row) * 8 + (col)))
+static constexpr uint8_t FN_PLACE = PLACE(7, 4);
+
+static constexpr uint8_t findPlace(uint8_t code) {
+  for (uint8_t i = 0; i < 64; i++) {
+    if (LAYOUT[i / 8][i % 8] == code) return i;
+  }
+  return NO_PLACE;
+}
+
+struct PlaceTable { uint8_t at[256]; };
+
+static constexpr PlaceTable makePlaces() {
+  PlaceTable t = {};
+  for (int k = 0; k < 256; k++) {
+    t.at[k] = USB_HID_TO_ASCII[k] == 0x00 ? (uint8_t)NO_PLACE : findPlace(USB_HID_TO_ASCII[k]);
+  }
+  t.at[0xE0] = t.at[0xE4] = PLACE(7, 0);   // Ctrl
+  t.at[0xE1] = t.at[0xE5] = PLACE(5, 4);   // Shift
+  t.at[0xE2] = t.at[0xE6] = PLACE(7, 2);   // Alt
+  t.at[0xE3] = t.at[0xE7] = PLACE(7, 1);   // GUI (Windows, Command): META
+  t.at[0x39] = PLACE(3, 6);                // Caps Lock
+  for (int k = 0; k < 9; k++) t.at[0x3A + k] = findPlace((uint8_t)('1' + k));   // F1-F9, with FN
+  t.at[0x43] = findPlace('0');             // F10, with FN
+  return t;
+}
+
+static constexpr PlaceTable PLACES = makePlaces();
+
+uint8_t GPIOKeyboardMatrixAttachment::placesOf(uint8_t usbHidKeycode, uint8_t places[2]) {
+  const uint8_t at = PLACES.at[usbHidKeycode];
+  if (at == NO_PLACE) return 0;
+  if (usbHidKeycode >= 0x3A && usbHidKeycode <= 0x43) {
+    places[0] = FN_PLACE;
+    places[1] = at;
+    return 2;
+  }
+  places[0] = at;
+  return 1;
+}
+
+void GPIOKeyboardMatrixAttachment::pullThrough(const uint8_t rows[8], uint8_t &a, uint8_t &b) {
+  if ((a | b) == 0) return;
+  uint32_t held[2];
+  memcpy(held, rows, sizeof(held));
+  if ((held[0] | held[1]) == 0) return;   // no key to carry anything
+  bool changed = true;
+  while (changed) {
+    changed = false;
+    for (int row = 0; row < 8; row++) {
+      const uint8_t keys = rows[row];
+      if (keys == 0) continue;
+      const uint8_t rowBit = (uint8_t)(1 << row);
+      if (a & rowBit) {
+        // A low row pulls every column with a held key on it
+        if (keys & ~b) {
+          b |= keys;
+          changed = true;
+        }
+      } else if (b & keys) {
+        // A low column pulls every row with a held key on it
+        a |= rowBit;
+        b |= keys;
+        changed = true;
+      }
+    }
+  }
+}
+
 GPIOKeyboardMatrixAttachment::GPIOKeyboardMatrixAttachment(uint8_t priority)
-  : GPIOAttachment(priority, false, false, false, false),
-    selectedColumns(0xFF) {
+  : GPIOAttachment(priority, false, false, false, false), stickA(nullptr), stickB(nullptr) {
   reset();
+}
+
+void GPIOKeyboardMatrixAttachment::attachSticks(const GPIOJoystickAttachment *portA, const GPIOJoystickAttachment *portB) {
+  stickA = portA;
+  stickB = portB;
 }
 
 void GPIOKeyboardMatrixAttachment::reset() {
   GPIOAttachment::reset();
-  for (int i = 0; i < 8; i++) {
-    keyboardMatrix[i] = 0x00;
-  }
-  selectedColumns = 0xFF;
+  for (int i = 0; i < 8; i++) keyboardMatrix[i] = 0x00;
+  drivenLowA = 0x00;
+  drivenLowB = 0x00;
+}
+
+void GPIOKeyboardMatrixAttachment::lowLines(uint8_t &a, uint8_t &b) const {
+  a = (uint8_t)(drivenLowA | (stickA ? stickA->getButtonState() : 0));
+  b = (uint8_t)(drivenLowB | (stickB ? stickB->getButtonState() : 0));
+  pullThrough(keyboardMatrix, a, b);
 }
 
 uint8_t GPIOKeyboardMatrixAttachment::readPortA(uint8_t /*ddrA*/, uint8_t /*orA*/) {
-  uint8_t rowStates = 0xFF;  // All rows high (not pressed) by default
-  
-  // Check keyboard matrix based on selected columns
-  for (int row = 0; row < 8; row++) {
-    for (int col = 0; col < 8; col++) {
-      // If column is selected (low) and key is pressed in matrix
-      if (!(selectedColumns & (1 << col)) && (keyboardMatrix[row] & (1 << col))) {
-        rowStates &= ~(1 << row);  // Pull row low (active-low)
-      }
-    }
-  }
-  
-  return rowStates;
+  uint8_t a, b;
+  lowLines(a, b);
+  return (uint8_t)~a;
 }
 
 uint8_t GPIOKeyboardMatrixAttachment::readPortB(uint8_t /*ddrB*/, uint8_t /*orB*/) {
-  return 0xFF;  // Don't interfere with Port B reads
+  uint8_t a, b;
+  lowLines(a, b);
+  return (uint8_t)~b;
 }
 
-void GPIOKeyboardMatrixAttachment::writePortB(uint8_t value, uint8_t /*ddrB*/) {
-  // Store the column selection for matrix scanning
-  selectedColumns = value;
+void GPIOKeyboardMatrixAttachment::writePortA(uint8_t value, uint8_t ddrA) {
+  drivenLowA = (uint8_t)(ddrA & ~value);
+}
+
+void GPIOKeyboardMatrixAttachment::writePortB(uint8_t value, uint8_t ddrB) {
+  drivenLowB = (uint8_t)(ddrB & ~value);
 }
 
 void GPIOKeyboardMatrixAttachment::updateKey(uint8_t usbHidKeycode, bool pressed) {
-  int8_t targetRow = -1;
-  int8_t targetCol = -1;
-  
-  // Direct USB HID keycode to matrix position mapping for special/modifier keys
-  // These keys don't have ASCII equivalents or need direct mapping
-  switch (usbHidKeycode) {
-    // Modifier keys
-    case 0xE0: // Left Ctrl
-    case 0xE4: // Right Ctrl
-      targetRow = 7; targetCol = 0; // PA7, PB0 (CTRL)
-      break;
-    case 0xE1: // Left Shift
-    case 0xE5: // Right Shift
-      targetRow = 5; targetCol = 4; // PA5, PB4 (SHIFT)
-      break;
-    case 0xE2: // Left Alt
-    case 0xE6: // Right Alt
-      targetRow = 7; targetCol = 2; // PA7, PB2 (ALT)
-      break;
-    case 0xE3: // Left GUI (Windows/Command)
-    case 0xE7: // Right GUI
-      targetRow = 7; targetCol = 1; // PA7, PB1 (META/GUI)
-      break;
-    
-    // Special keys that might not map well through ASCII
-    case 0x39: // Caps Lock
-      targetRow = 3; targetCol = 6; // PA3, PB6 (CAPS LOCK)
-      break;
-      
-    // Function keys (F1-F10) - map to FN + number combination
-    case 0x3A: // F1 = FN + 1
-    case 0x3B: // F2 = FN + 2
-    case 0x3C: // F3 = FN + 3
-    case 0x3D: // F4 = FN + 4
-    case 0x3E: // F5 = FN + 5
-    case 0x3F: // F6 = FN + 6
-    case 0x40: // F7 = FN + 7
-    case 0x41: // F8 = FN + 8
-    case 0x42: // F9 = FN + 9
-    case 0x43: // F10 = FN + 0
-      {
-        // Always set the FN key (PA7, PB4)
-        if (pressed) {
-          keyboardMatrix[7] |= (1 << 4);
-        } else {
-          keyboardMatrix[7] &= ~(1 << 4);
-        }
-        
-        // Map to corresponding number key
-        uint8_t numberKey;
-        if (usbHidKeycode >= 0x3A && usbHidKeycode <= 0x42) {
-          // F1-F9 map to '1'-'9'
-          numberKey = '1' + (usbHidKeycode - 0x3A);
-        } else {
-          // F10 maps to '0'
-          numberKey = '0';
-        }
-        
-        // Find and set the number key in the matrix
-        for (int row = 0; row < 8; row++) {
-          for (int col = 0; col < 8; col++) {
-            if (KEYBOARD_LAYOUT[row][col] == numberKey) {
-              if (pressed) {
-                keyboardMatrix[row] |= (1 << col);
-              } else {
-                keyboardMatrix[row] &= ~(1 << col);
-              }
-              return;  // Done processing
-            }
-          }
-        }
-        return;  // If number key not found, still return
-      }
-      break;
-    
-    default:
-      // For all other keys, try ASCII mapping
-      uint8_t asciiKey = USB_HID_TO_ASCII[usbHidKeycode];
-      
-      // If no ASCII mapping, ignore the key
-      if (asciiKey == 0x00) {
-        return;
-      }
-      
-      // Find the ASCII key in the keyboard layout
-      for (int row = 0; row < 8; row++) {
-        for (int col = 0; col < 8; col++) {
-          if (KEYBOARD_LAYOUT[row][col] == asciiKey) {
-            targetRow = row;
-            targetCol = col;
-            break;
-          }
-        }
-        if (targetRow != -1) break;
-      }
-      break;
-  }
-  
-  // Update the keyboard matrix if we found a valid position
-  if (targetRow != -1 && targetCol != -1) {
-    if (pressed) {
-      keyboardMatrix[targetRow] |= (1 << targetCol);  // Set bit (key pressed)
-    } else {
-      keyboardMatrix[targetRow] &= ~(1 << targetCol);  // Clear bit (key released)
-    }
-  }
+  uint8_t places[2];
+  const uint8_t count = placesOf(usbHidKeycode, places);
+  for (uint8_t i = 0; i < count; i++) updateMatrixPosition(places[i] >> 3, places[i] & 7, pressed);
 }
 
 void GPIOKeyboardMatrixAttachment::updateMatrixPosition(uint8_t row, uint8_t col, bool pressed) {
-  if (row < 8 && col < 8) {
-    if (pressed) {
-      keyboardMatrix[row] |= (1 << col);
-    } else {
-      keyboardMatrix[row] &= ~(1 << col);
-    }
-  }
+  if (row >= 8 || col >= 8) return;
+  if (pressed) keyboardMatrix[row] |= (uint8_t)(1 << col);
+  else keyboardMatrix[row] &= (uint8_t)~(1 << col);
 }

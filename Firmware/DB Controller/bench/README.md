@@ -38,6 +38,24 @@ node bench/sitting.mjs 1 --session dbc-sitting1 --from 1.5 --fitted --scope 192.
 - On the guarded release (`devboard_guard`), each step is watched by its guard: a reset or a watchdog warning during a
   step fails it; late batches, slow seconds and moved cycles are noted.
 
+## The keyboard, with nobody at it
+
+`keyboard.mjs` tests the GPIO Card's keyboard and joystick on the board without either. The diagnostic build
+`devboard_guard_keys` takes keys and joystick moves on its agent port (`keys CODE...`, `key CODE down|up` and
+`stick BUTTONS`, by USB HID code) and puts them where the USB host's go, so everything past the USB host runs as it
+does in the release.
+
+```sh
+node bench/keyboard.mjs --devsim                     # first, against devsim
+node bench/core.mjs flash --env devboard_guard_keys
+node bench/keyboard.mjs --session NAME --setup my-setup.json
+node bench/core.mjs flash --env devboard             # the release back
+```
+
+It checks that keys sent at once arrive in order, 20 ms each; that the port is let go 100 µs after a program asks; that
+a held stick holds a key back; that BASIC takes a line typed at once; and that no cycle on the bus is late while keys
+go out, at 1 MHz, 500, 200 and 100 kHz. `keystats` gives the time the keyboard takes, in the Teensy's clocks.
+
 ## What to have out
 
 - The DEV Board, with its Teensy 4.1 (PSRAM fitted), the SD card and the coin cell. The SD card is FAT32, with
@@ -111,6 +129,7 @@ for a hand four times, all in its first few minutes and its third step:
 | `dev-vdp.asm` | the video card at IO 8: 16 KB of VRAM written and read back, then 120 frames counted, which the script times |
 | `dev-sid.asm` | the sound card at IO 7: OSC3 moving, read 256 times; then a scale, C to C, 0.4 s a note with 0.1 s between, to listen to |
 | `dev-scope.asm` | for the scope (1.2 to 1.4): two writes to the 65C22 and nine reads, the 65C22's, the video chip's and the sound chip's, each card read over a held 0 and a held 1, for ever |
+| `dev-keys.asm` | the keyboard timed with the 65C22's timer (`keyboard.mjs`): how long each key is on the port, how soon the port is let go, and a key held back by a stick |
 | `dev-memtest.asm` | the Memory Card's RAM with the DEV's switched to the bus (1.8): $2000-$7EFF written and read back, a pattern then inverted; POKEd in through BASIC at $1E00, as `load program` writes only the DEV's own RAM |
 
 The RAM Card's test is `test/devsim/programs/ramcard.s`, all 512 KB.

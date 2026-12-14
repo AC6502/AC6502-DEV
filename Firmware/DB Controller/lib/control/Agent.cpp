@@ -29,6 +29,9 @@ static const char *const HELP[] = {
 #ifdef DBC_MOVELOG
   "movelog [COUNT]", "movelog clear",
 #endif
+#ifdef DBC_KEYS
+  "keys CODE...", "key CODE down|up", "stick BUTTONS", "keystats [clear]",
+#endif
 };
 
 bool Agent::ready() const { return waiting == W_NONE && cmd.settled(); }
@@ -386,6 +389,57 @@ void Agent::execute(char *text) {
                  (unsigned long)e.sinceEntry, (unsigned long)e.pc);
     }
     out.print("]}\n");
+#endif
+#ifdef DBC_KEYS
+  // The diagnostic build's hands (bench/keyboard.mjs): keys, by their USB HID
+  // codes, and the joystick's buttons, put where the USB host's go. `keys`
+  // presses and releases each. None is taken if they don't all fit.
+  } else if (!strcasecmp(verb, "keys") || !strcasecmp(verb, "key") || !strcasecmp(verb, "stick")) {
+    InputEvent event[32];
+    uint32_t events = 0, code;
+    const char *w = word(&rest);
+    if (!number(w, code) || code > 255) return failWith("bad", "keys CODE..., key CODE down|up or stick BUTTONS, each 0 to 255.");
+    if (!strcasecmp(verb, "stick")) {
+      event[events++] = {INPUT_JOYSTICK, (uint8_t)code};
+    } else if (!strcasecmp(verb, "key")) {
+      const char *how = word(&rest);
+      if (!how || (strcasecmp(how, "down") && strcasecmp(how, "up"))) return failWith("bad", "key CODE down|up.");
+      event[events++] = {!strcasecmp(how, "down") ? (uint8_t)INPUT_KEY_DOWN : (uint8_t)INPUT_KEY_UP, (uint8_t)code};
+    } else {
+      for (; w; w = word(&rest)) {
+        if (!number(w, code) || code > 255) return failWith("bad", "A key's code is 0 to 255.");
+        if (events == 32) return failWith("bad", "At most 16 keys at once.");
+        event[events++] = {INPUT_KEY_DOWN, (uint8_t)code};
+        event[events++] = {INPUT_KEY_UP, (uint8_t)code};
+      }
+    }
+    InputRing &ring = cmd.machine.events;
+    if (ring.count() + events > 64) return failWith("busy", "The keys sent before haven't been taken yet.");
+    for (uint32_t i = 0; i < events; i++) ring.push(event[i]);
+    out.print("{\"ok\":true}\n");
+  } else if (!strcasecmp(verb, "keystats")) {
+    // Keys sent to the 65C22; in clocks, the longest the keyboard took of a
+    // cycle's end and to take one event, the longest end of a cycle on the bus,
+    // what the bus code now allows for one, and the last bytes taken late. `clear`
+    // starts the longest again.
+    const char *n = word(&rest);
+    out.printf("{\"ok\":true,\"keystats\":{\"strobes\":%lu,\"worstServe\":%lu,\"worstEvent\":%lu,\"worstEnd\":%lu,\"endBudget\":%lu,\"late\":[",
+               (unsigned long)cmd.machine.gpio.statStrobes, (unsigned long)cmd.machine.gpio.statWorstServe,
+               (unsigned long)cmd.machine.gpio.statWorstEvent,
+               (unsigned long)cmd.runner.worstEnd, (unsigned long)cmd.runner.endBudget);
+    const BusRunner &r = cmd.runner;
+    const uint32_t have = r.lateLatches < BusRunner::LATELOG_SIZE ? (uint32_t)r.lateLatches : BusRunner::LATELOG_SIZE;
+    for (uint32_t i = 0; i < have; i++) {
+      const BusRunner::LateLogEntry &e = r.lateLog[(r.lateLatches - have + i) % BusRunner::LATELOG_SIZE];
+      out.printf("%s{\"past\":%lu,\"wakeLate\":%lu,\"ran\":%lu,\"events\":%lu,\"period\":%lu,\"opened\":%s}", i ? "," : "",
+                 (unsigned long)e.past, (unsigned long)e.wakeLate, (unsigned long)e.ran, (unsigned long)e.events,
+                 (unsigned long)e.period, e.opened ? "true" : "false");
+    }
+    out.print("]}}\n");
+    if (n && !strcasecmp(n, "clear")) {
+      cmd.machine.gpio.statStrobes = cmd.machine.gpio.statWorstServe = cmd.machine.gpio.statWorstEvent = 0;
+      cmd.runner.clearWorst();
+    }
 #endif
   } else if (!strcasecmp(verb, "run") || !strcasecmp(verb, "stop")) {
     status = !strcasecmp(verb, "run") ? cmd.run() : cmd.stop();

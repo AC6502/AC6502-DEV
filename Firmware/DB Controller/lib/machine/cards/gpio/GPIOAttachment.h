@@ -129,13 +129,29 @@ class GPIOAttachment {
     }
     
     /**
-     * @brief Tick function called each CPU cycle
+     * @brief Let time pass: clock cycles have gone by since the last call
      * 
-     * Allows the attachment to perform periodic updates and manage timing.
+     * Only the attachment's own timers move. GPIOCard calls it before serve(),
+     * and before a write that changes the control lines, on an attachment that
+     * uses them (usesControlLines()).
      * 
-     * @param cpuFrequency Current CPU frequency in Hz
+     * @param cycles How many cycles
+     * @param nsPerCycle The length of one, in nanoseconds
      */
-    virtual void tick(uint32_t /*cpuFrequency*/) {}
+    virtual void advance(uint32_t /*cycles*/, uint32_t /*nsPerCycle*/) {}
+    
+    /**
+     * @brief Do what is due, and say when to be called again
+     * 
+     * Called as a cycle ends, not every cycle: the next one after a key, a
+     * joystick move or a change of the control lines, and then when the last
+     * call asked for. GPIOCard reads the interrupts right after it.
+     * 
+     * @param nsPerCycle The length of a cycle, in nanoseconds
+     * @return uint32_t Cycles until it next has something to do by itself, or 0
+     *                  for nothing
+     */
+    virtual uint32_t serve(uint32_t /*nsPerCycle*/) { return 0; }
     
     /**
      * @brief Reset attachment to initial state
@@ -194,6 +210,16 @@ class GPIOAttachment {
      * @return uint8_t Priority value (0 = highest, 255 = lowest)
      */
     uint8_t getPriority() const { return priority; }
+    
+    /**
+     * @brief Check if attachment uses CA1, CA2, CB1 or CB2
+     * 
+     * Only one that does is given advance() and serve(), and asked for
+     * interrupts: the others never have anything to do by themselves.
+     * 
+     * @return true if it uses any of them
+     */
+    bool usesControlLines() const { return useCA1 || useCA2 || useCB1 || useCB2; }
     
     /**
      * @brief Check if attachment is currently enabled

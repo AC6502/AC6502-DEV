@@ -7,6 +7,7 @@ GPIOCard::GPIOCard() {
   // board and survive every reset.
   portA_attachmentCount = 0;
   portB_attachmentCount = 0;
+  servedCount = 0;
   for (int i = 0; i < MAX_ATTACHMENTS_PER_PORT; i++) {
     portA_attachments[i] = nullptr;
     portB_attachments[i] = nullptr;
@@ -55,14 +56,19 @@ void GPIOCard::reset() {
       portB_attachments[i]->reset();
     }
   }
+  // ... and tell them where the control lines are now
+  notifyAttachmentsControlLines();
   
   // Reset timing
   tickCounter = 0;
-  ticksPerMicrosecond = 1;
+  serveAt = 0;
+  serveWaited = 0;
+  advancedAt = 0;
+  attachmentsClock = 1000000;
+  nsPerCycle = 1000;
 }
 
 uint8_t GPIOCard::read(uint16_t address) {
-  attachmentsDirty = true;
   uint8_t reg = address & 0x0F;
   uint8_t value = 0x00;
   
@@ -163,7 +169,6 @@ uint8_t GPIOCard::read(uint16_t address) {
 }
 
 void GPIOCard::write(uint16_t address, uint8_t value) {
-  attachmentsDirty = true;
   uint8_t reg = address & 0x0F;
   
   switch (reg) {
@@ -181,12 +186,17 @@ void GPIOCard::write(uint16_t address, uint8_t value) {
       writePortA(value);
       break;
       
+    // A change of direction changes what the port drives as much as a write to
+    // ORB or ORA does, so the attachments hear of it the same way: a program
+    // scanning the keyboard matrix may set the level first, then the direction.
     case VIA_DDRB:
       regDDRB = value;
+      writePortB(regORB);
       break;
       
     case VIA_DDRA:
       regDDRA = value;
+      writePortA(regORA);
       break;
       
     case VIA_T1CL:
@@ -233,7 +243,10 @@ void GPIOCard::write(uint16_t address, uint8_t value) {
       
     case VIA_PCR:
       regPCR = value;
-      // PCR controls CA1, CA2, CB1, CB2 behavior
+      // PCR controls CA1, CA2, CB1, CB2 behavior. The attachments' timers are
+      // brought to now first, as the change may start one.
+      advanceAttachments(tickCounter - advancedAt);
+      attachmentsDirty = true;
       updateCA2();
       updateCB2();
       break;
@@ -262,7 +275,7 @@ void GPIOCard::write(uint16_t address, uint8_t value) {
   }
 }
 
-uint8_t GPIOCard::tick(uint32_t /*cpuFrequency*/) {
+uint8_t GPIOCard::tick(uint32_t cpuFrequency, bool external) {
   tickCounter++;
   
   // Update Timer 1
@@ -294,22 +307,66 @@ uint8_t GPIOCard::tick(uint32_t /*cpuFrequency*/) {
     }
   }
   
-  // Check for attachment interrupts (no tick — attachments are event-driven),
-  // once something may have changed them.
-  if (attachmentsDirty) {
-    attachmentsDirty = false;
-    for (uint8_t i = 0; i < portA_attachmentCount; i++) {
-      if (portA_attachments[i]->hasCA1Interrupt()) setIRQFlag(IRQ_CA1);
-      if (portA_attachments[i]->hasCA2Interrupt()) setIRQFlag(IRQ_CA2);
-    }
-    for (uint8_t i = 0; i < portB_attachmentCount; i++) {
-      if (portB_attachments[i]->hasCB1Interrupt()) setIRQFlag(IRQ_CB1);
-      if (portB_attachments[i]->hasCB2Interrupt()) setIRQFlag(IRQ_CB2);
-    }
+  // The attachments, when they have something to do
+  if (tickCounter == serveAt) attachmentsDirty = true;
+  if (attachmentsDirty && (!external || ++serveWaited >= SERVE_WAIT)) {
+#ifdef DBC_KEYS
+    const uint32_t from = clocksNow();
+    serveAttachments(cpuFrequency);
+    const uint32_t took = clocksNow() - from;
+    if (took > statWorstServe) statWorstServe = took;
+#else
+    serveAttachments(cpuFrequency);
+#endif
   }
   
   // Return IRQ status (bit 7 of IFR)
   return (regIFR & regIER & 0x7F) ? IRQ_IRQ : 0x00;
+}
+
+void GPIOCard::advanceAttachments(uint32_t cycles) {
+  if (cycles == 0) return;
+  advancedAt += cycles;
+  for (uint8_t i = 0; i < servedCount; i++) served[i]->advance(cycles, nsPerCycle);
+}
+
+void GPIOCard::serveAttachments(uint32_t cpuFrequency) {
+  attachmentsDirty = false;
+  serveWaited = 0;
+  if (cpuFrequency != attachmentsClock && cpuFrequency != 0) {
+    // The cycles before this one were at the old clock
+    advanceAttachments(tickCounter - advancedAt - 1);
+    attachmentsClock = cpuFrequency;
+    nsPerCycle = 1000000000u / cpuFrequency;
+  }
+  advanceAttachments(tickCounter - advancedAt);
+  
+  uint32_t next = 0;
+  for (uint8_t i = 0; i < servedCount; i++) {
+    const uint32_t wait = served[i]->serve(nsPerCycle);
+    if (wait != 0 && (next == 0 || wait < next)) next = wait;
+  }
+  serveAt = tickCounter + next;  // with nothing to do, after the counter has gone right round: harmless
+  
+  uint8_t flags = 0;
+  for (uint8_t i = 0; i < servedCount; i++) {
+    if (served[i]->hasCA1Interrupt()) flags |= IRQ_CA1;
+    if (served[i]->hasCA2Interrupt()) flags |= IRQ_CA2;
+    if (served[i]->hasCB1Interrupt()) flags |= IRQ_CB1;
+    if (served[i]->hasCB2Interrupt()) flags |= IRQ_CB2;
+  }
+  if (flags) setIRQFlag(flags);
+#ifdef DBC_KEYS
+  if (flags & IRQ_CB1) statStrobes = statStrobes + 1;
+#endif
+}
+
+void GPIOCard::addServed(GPIOAttachment* attachment) {
+  if (!attachment->usesControlLines()) return;
+  for (uint8_t i = 0; i < servedCount; i++) {
+    if (served[i] == attachment) return;
+  }
+  served[servedCount++] = attachment;
 }
 
 void GPIOCard::updateIRQ() {
@@ -530,6 +587,7 @@ void GPIOCard::sortAttachmentsByPriority() {
 void GPIOCard::attachToPortA(GPIOAttachment* attachment) {
   if (attachment != nullptr && portA_attachmentCount < MAX_ATTACHMENTS_PER_PORT) {
     portA_attachments[portA_attachmentCount++] = attachment;
+    addServed(attachment);
     sortAttachmentsByPriority();
     // Notify the attachment of current control line states
     attachment->updateControlLines(CA1, CA2, CB1, CB2);
@@ -539,6 +597,7 @@ void GPIOCard::attachToPortA(GPIOAttachment* attachment) {
 void GPIOCard::attachToPortB(GPIOAttachment* attachment) {
   if (attachment != nullptr && portB_attachmentCount < MAX_ATTACHMENTS_PER_PORT) {
     portB_attachments[portB_attachmentCount++] = attachment;
+    addServed(attachment);
     sortAttachmentsByPriority();
     // Notify the attachment of current control line states
     attachment->updateControlLines(CA1, CA2, CB1, CB2);

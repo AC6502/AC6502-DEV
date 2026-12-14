@@ -34,6 +34,8 @@ class BusHardware {
     virtual void spendCycle() = 0;
     // The pin code's own work for one change of the bus (BusPins::put), beyond its register accesses.
     virtual void spendPinCode() {}
+    // A key or a joystick move taken from its ring.
+    virtual void spendEvent() {}
 };
 
 extern BusHardware *busHardware;
@@ -63,6 +65,7 @@ static inline void busTraceMove(uint32_t from, uint32_t to, uint8_t why) { busHa
 static inline void busTraceStop(uint32_t period) { busHardware->traceStop(period); }
 static inline void busSpendCycle() { busHardware->spendCycle(); }
 static inline void busSpendPinCode() { busHardware->spendPinCode(); }
+static inline void busSpendEvent() { busHardware->spendEvent(); }
 static inline uint32_t busRtcTicks() { return 0; }
 
 #endif

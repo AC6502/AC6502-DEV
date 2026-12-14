@@ -225,6 +225,10 @@ struct PinRun {
   DevBoard board;
   BusRunner runner;
   uint64_t longestBatch = 0;
+  // Keys and joystick moves, put in between batches as loop() puts them, one
+  // batch in `eventOneIn` (0: none), from a seed.
+  uint32_t eventOneIn = 0, eventSeed = 1;
+  uint64_t eventsSent = 0, waitingFrom = 0, longestWait = 0;
 
   explicit PinRun(const Program &p) : bench(p), runner(*bench.m) {
     busUseHardware(&board);
@@ -236,11 +240,30 @@ struct PinRun {
     board.powerOn();
   }
 
+  uint32_t eventRandom(uint32_t below) {
+    eventSeed ^= eventSeed << 13; eventSeed ^= eventSeed >> 17; eventSeed ^= eventSeed << 5;
+    return eventSeed % below;
+  }
+  void sendEvents() {
+    InputRing &ring = bench.m->events;
+    if (ring.empty()) waitingFrom = board.time();
+    else if (board.time() - waitingFrom > longestWait) longestWait = board.time() - waitingFrom;
+    if (eventRandom(eventOneIn) != 0 || ring.count() > 60) return;
+    // One key, or now and then a burst of them
+    for (uint32_t keys = eventRandom(4) ? 1 : 6; keys; keys--) {
+      const uint8_t key = (uint8_t)(0x04 + eventRandom(36));
+      if (ring.push({INPUT_KEY_DOWN, key})) eventsSent++;
+      if (ring.push({INPUT_KEY_UP, key})) eventsSent++;
+    }
+    if (ring.push({INPUT_JOYSTICK, (uint8_t)(eventRandom(3) ? 0 : 1 << eventRandom(8))})) eventsSent++;
+  }
+
   // Runs until the runner has stopped; `stopAfter` batches in, asks it to.
   void go(int stopAfter = -1) {
     uint32_t wake = busNow();
     for (int n = 0; !runner.stopped(); n++) {
       if (n == stopAfter) runner.stop();
+      if (eventOneIn) sendEvents();
       board.wakeAt(wake);
       const uint64_t t = board.time();
       wake = runner.batch();
@@ -525,6 +548,45 @@ static void testPrograms() {
   }
 }
 
+// Keys and joystick moves arriving at random while cards are read and written,
+// at each clock. Taking one takes longer than a batch woken for a byte, or for
+// the idle after it, has in hand, so it has to wait for a better moment; and
+// with every cycle on the bus (RAM off) there must still be one.
+static void testEvents() {
+  printf("Keys and joystick moves, while the cards are read and written:\n");
+  static const uint32_t clocks[] = { 1000000, 500000, 200000, 100000, 50000, 10000 };
+  for (uint32_t hertz : clocks) {
+    for (const Program *p : { &MIX_RAM_OFF, &MIX_ON_CARD }) {
+      for (uint32_t seed = 0; seed <= 2; seed++) {
+        char what[200];
+        snprintf(what, sizeof(what), "%s at %u kHz, keys, seed %u", p->name, hertz / 1000, seed);
+        const uint64_t cycles = hertz / 10 < 20000 ? 20000 : hertz / 10;
+        const State ref = reference(*p, cycles);
+        PinRun run(*p);
+        run.runner.setFrequency(hertz);
+        // USB's work has held a batch up 494 clocks on the DEV Board (2026-12-14). At
+        // 1 MHz and 500 kHz that only moves a cycle; at the slower clocks a byte waits
+        // for the batch, and must not be missed
+        if (seed) run.board.lateness(seed, 800, 4, 50);
+        run.eventOneIn = 7;
+        run.eventSeed = 1 + seed;
+        run.run(cycles);
+        run.clean(what);
+        sameState(run.bench.state(), ref, what);
+        // None waits longer than a full batch and its yield, or three periods
+        const uint64_t limit = 2 * (BUS_BATCH_MAX + BUS_YIELD) + 3 * (BUS_CPU_HZ / hertz);
+        checks++;
+        if (run.longestWait > limit) {
+          failures++;
+          printf("FAIL: %s: keys waited %llu clocks to be taken\n", what, (unsigned long long)run.longestWait);
+        }
+        printf("  %-52s %6llu events, the longest wait %7llu clocks, %5llu moved\n", what, (unsigned long long)run.eventsSent,
+               (unsigned long long)run.longestWait, (unsigned long long)run.runner.moves);
+      }
+    }
+  }
+}
+
 // IRQB from the 65C22 behind the pins, NMIB pulled from the bus. The core takes
 // a bus line when it reaches the cycle, up to BUS_LEAD early, so the handlers
 // run a few cycles off the reference's; the counts must agree.
@@ -789,6 +851,7 @@ int main(int argc, char **argv) {
   testReset();
   testRunStopStep();
   testSlowClocks();
+  testEvents();
   testEveryPoint();
   if (argc > 1) testKlaus(argv[1], argc > 2 && !strcmp(argv[2], "whole"));
   printf("\n%ld checks, %ld failures\n", checks, failures);

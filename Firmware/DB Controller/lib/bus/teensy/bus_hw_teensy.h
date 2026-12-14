@@ -103,5 +103,6 @@ static inline void busTraceMove(uint32_t, uint32_t, uint8_t) {}
 static inline void busTraceStop(uint32_t) {}
 static inline void busSpendCycle() {}
 static inline void busSpendPinCode() {}
+static inline void busSpendEvent() {}
 
 #endif

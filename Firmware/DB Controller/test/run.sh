@@ -37,7 +37,7 @@ if [[ "${1:-}" == "sittings" ]]; then
 fi
 
 cpu/run.sh
-machine/run.sh
+machine/run.sh full
 storage/run.sh
 cart/run.sh
 bus/run.sh full

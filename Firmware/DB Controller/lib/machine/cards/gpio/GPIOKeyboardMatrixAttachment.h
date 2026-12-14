@@ -3,91 +3,95 @@
 
 #include "GPIOAttachment.h"
 
+class GPIOJoystickAttachment;
+
+// A key in KEYS that types nothing, and one that only changes the others.
+#define KEY_NONE     0xFF   // CAPS, META, ALT, FN
+#define KEY_MODIFIER 0xFE   // SHIFT, CTRL
+
 /**
  * @brief Keyboard Matrix Attachment for GPIO Card
- * 
- * Emulates an 8x8 keyboard matrix connected to the GPIO ports (Keyboard Encoder Helper or PS2 Helper):
- * - Rows (PA0-PA7): Connected to Port A for reading keypresses
- * - Columns (PB0-PB7): Connected to Port B for column selection
- * 
- * The software scans the keyboard by:
- * 1. Writing to Port B to select column(s) (active-low)
- * 2. Reading Port A to check which row(s) are pressed (active-low)
- * 
- * This attachment does not use control lines and is always active when
- * Port B is in output mode and Port A is in input mode.
+ *
+ * The keyboard matrix as wiring: 64 switches between the eight Port A lines
+ * (rows) and the eight Port B lines (columns), with no diodes, as on the
+ * machines that have one. The same model as AC6502-EMULATOR's
+ * KeyboardMatrixAttachment.
+ *
+ * A held key joins its row line to its column line, so a line pulled low on one
+ * side pulls the line across every held key on it low too, whichever side is
+ * pulled, and on through further keys. What pulls a line low is the VIA driving
+ * it (its DDR bit set and its OR bit 0) or a joystick holding it. That covers
+ * both ways a program can scan the keyboard by hand: drive a row low on Port A
+ * and read the columns on Port B, or drive a column on Port B and read the rows
+ * on Port A. It also gives the phantom keys a matrix has: a stick holding a row
+ * low shows every held key on that row in its column, and three held keys in a
+ * rectangle show a fourth.
+ *
+ * The keyboard encoder's own scanning is not here: it hands the 6502 ASCII
+ * instead (GPIOKeyboardEncoderAttachment).
  */
 class GPIOKeyboardMatrixAttachment : public GPIOAttachment {
   private:
-    // Keyboard matrix state: 8 rows, each byte represents which columns are pressed
-    // Bit 0 = column 0, bit 1 = column 1, etc.
-    uint8_t keyboardMatrix[8];
-    
-    // Static keyboard matrix mapping (same as original GPIOCard)
-    // Rows are PA0-PA7, Columns are PB0-PB7
-    static const uint8_t KEYBOARD_LAYOUT[8][8];
-    
-    // Current column selection from Port B
-    uint8_t selectedColumns;
-    
+    uint8_t keyboardMatrix[8];   // per row, the columns with a held key
+    uint8_t drivenLowA;          // the lines the VIA drives low (1 = low)
+    uint8_t drivenLowB;
+    const GPIOJoystickAttachment *stickA;
+    const GPIOJoystickAttachment *stickB;
+
+    void lowLines(uint8_t &a, uint8_t &b) const;
+
   public:
     /**
-     * @brief Construct a new Keyboard Matrix Attachment
-     * 
-     * @param priority Priority for port multiplexing (default: 10 = high priority)
+     * @brief The code of the key at each row (PA) and column (PB), unshifted,
+     * as the keyboard controllers' firmware has it.
      */
+    static const uint8_t KEYS[8][8];
+
+    /**
+     * @brief The switches a USB HID key closes
+     *
+     * @param usbHidKeycode USB HID keycode
+     * @param places Filled with row * 8 + column for each
+     * @return uint8_t How many: none for a key the matrix doesn't have, two for
+     *                 F1-F10 (FN and a digit), one for every other
+     */
+    static uint8_t placesOf(uint8_t usbHidKeycode, uint8_t places[2]);
+
+    /**
+     * @brief Every line pulled low, once held keys have carried each pull across
+     *
+     * A low row pulls the column of every held key on it, and a low column the
+     * row of every held key in it, until nothing more changes.
+     *
+     * @param rows Per row, the columns with a held key
+     * @param a The Port A lines pulled low to begin with (1 = low), and after
+     * @param b The same for Port B
+     */
+    static void pullThrough(const uint8_t rows[8], uint8_t &a, uint8_t &b);
+
     GPIOKeyboardMatrixAttachment(uint8_t priority = 10);
-    
+
     /**
-     * @brief Reset keyboard matrix to unpressed state
+     * @brief The joysticks that share the ports' lines (null for none)
      */
+    void attachSticks(const GPIOJoystickAttachment *portA, const GPIOJoystickAttachment *portB);
+
     void reset() override;
-    
-    /**
-     * @brief Read Port A - returns keyboard row states
-     * 
-     * Returns the row state based on currently selected columns.
-     * Each bit in the return value represents a row (0 = pressed, 1 = not pressed).
-     * 
-     * @param ddrA Data Direction Register A
-     * @param orA Output Register A
-     * @return uint8_t Row states (active-low)
-     */
     uint8_t readPortA(uint8_t ddrA, uint8_t orA) override;
-    
-    /**
-     * @brief Read Port B - returns high impedance (0xFF) in input mode
-     * 
-     * When Port B is in input mode, this attachment doesn't drive the port.
-     * 
-     * @param ddrB Data Direction Register B
-     * @param orB Output Register B
-     * @return uint8_t 0xFF (no data)
-     */
     uint8_t readPortB(uint8_t ddrB, uint8_t orB) override;
-    
-    /**
-     * @brief Handle Port B write - captures column selection
-     * 
-     * @param value Value written to Port B (column selection, active-low)
-     * @param ddrB Data Direction Register B
-     */
+    void writePortA(uint8_t value, uint8_t ddrA) override;
     void writePortB(uint8_t value, uint8_t ddrB) override;
-    
+
     /**
-     * @brief Update keyboard matrix when a key is pressed or released
-     * 
+     * @brief A key pressed or released
+     *
      * @param usbHidKeycode USB HID keycode (raw keycode from USB keyboard)
      * @param pressed True if key is pressed, false if released
      */
     void updateKey(uint8_t usbHidKeycode, bool pressed);
-    
+
     /**
-     * @brief Update keyboard matrix for a specific row/column position
-     * 
-     * @param row Row index (0-7)
-     * @param col Column index (0-7)
-     * @param pressed True if key is pressed, false if released
+     * @brief The switch at a row and a column (0-7) closed or opened
      */
     void updateMatrixPosition(uint8_t row, uint8_t col, bool pressed);
 };

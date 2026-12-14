@@ -1228,4 +1228,4 @@ const uint8_t DBC_PAGE[19560] DBC_PAGE_IN_FLASH = {
   0xb5, 0xe1, 0x87, 0x66, 0x71, 0xaa, 0x00, 0x00
 };
 const uint32_t DBC_PAGE_LENGTH = 19560;
-const char DBC_PAGE_ETAG[] = "\"1.0.0-6687e1b5\"";
+const char DBC_PAGE_ETAG[] = "\"1.0.1-6687e1b5\"";

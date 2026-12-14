@@ -1,6 +1,6 @@
 # DB Controller
 
-**The DEV Board's firmware, version 1.0.0, tested on the board.** It has passed the bench tests with cards on the bus, Ethernet and
+**The DEV Board's firmware, version 1.0.1, tested on the board.** It has passed the bench tests with cards on the bus, Ethernet and
 the page, and a whole DEV on BIOS 1.8: a USB keyboard and an Xbox controller, a flat cart and a banked one from the SD
 card, and a file, a setting and the time kept across a power-off. The bench scripts are in [`bench/`](bench/README.md),
 and every run is in AC6502-DEV's [bench log](../../Bench/LOG.md).
@@ -106,7 +106,7 @@ changing `page.html`, run `html/build.py`; the tests fail while `page.c` is out 
 
 ## On the DEV Board
 
-**`DB Controller.hex`** in this folder is the release, version 1.0.0, built with the network. Open it in PJRC's
+**`DB Controller.hex`** in this folder is the release, version 1.0.1, built with the network. Open it in PJRC's
 Teensy Loader app, which comes with Teensyduino, and press the Teensy's button: it is written, and the app sets the
 board's clock to the computer's local time. Or build and upload it with PlatformIO, as below. A new release is
 built with `pio run -e devboard` and copied over the tracked file from `.pio/build/devboard/firmware.hex`.
@@ -116,6 +116,7 @@ pio run -e devboard -t upload       # the firmware, with the network
 pio run -e devboard_nonet           # the same, built without it
 pio run -e devboard_buslog          # a diagnostic build, never the release
 pio run -e devboard_nonet_buslog    # the same, without the network
+pio run -e devboard_guard_keys      # a diagnostic build that takes keys from the Mac (bench/README.md)
 pio run -e devboard_core            # the core build: the bring-up ladder's first rung (below)
 ```
 
@@ -174,8 +175,8 @@ and `pitflag early|late` change one thing at a time; `dbgregs` reads the core's 
 `main.cpp` in [`src/`](src/main.cpp) starts the pins, the SD card, USB host and the buttons, then the machine; the
 batches run from the PIT's interrupt, and `loop()` is everything else. The bus cycle's code is in the Teensy's
 instruction memory and the machine in its data memory; the command layer, which only `loop()` touches, is in
-RAM2. `DB Controller.hex`, with the network, takes 279 KB of flash for code and 56 KB for data, and in RAM1 157 KB for
-variables and 273 KB for code (67 KB free for the stack). Without the network, the flash is 160 KB and 19 KB.
+RAM2. `DB Controller.hex`, with the network, takes 281 KB of flash for code and 56 KB for data, and in RAM1 157 KB for
+variables and 275 KB for code (67 KB free for the stack). Without the network, the flash is 162 KB and 19 KB.
 
 **A bus cycle to a real card** costs the Teensy about 1,150 of its clocks, nearly two `PHI2` periods, and the core
 can't run ahead past one. So a program that is busy on the video or sound card runs below 1 MHz, each such cycle
@@ -183,7 +184,10 @@ timed right: WizardsLab, from the SD card, runs at about 85%. A program that kee
 cards runs at 1 MHz.
 
 **The USB keyboard and joystick** reach the GPIO Card: any USB keyboard, and an Xbox One or Xbox 360 controller as
-the joystick (others aren't read), one at a time on the board's USB host port, or both through a hub.
+the joystick (others aren't read), one at a time on the board's USB host port, or both through a hub. A program sees
+them as it does on the machines with a keyboard of their own: sixteen keys wait their turn, each is on the port for
+20 ms, and a key waits while a held stick would change it. The model is AC6502-EMULATOR's, and the tests hold it to the
+emulator's answers.
 
 **The clock** is the Teensy's clock chip, kept by the board's battery, which the RTC Card shows. An upload through
 PlatformIO (`pio run -e devboard -t upload`) or Teensyduino runs the Teensy Loader app, which sets it to the
@@ -285,17 +289,17 @@ test/run.sh quick    # only what needs nothing from another repository
 test/run.sh sittings # the three bench sittings' scripts against devsim, about half an hour
 ```
 
-The full run reads AC6502-EMULATOR (its CPU test suites, BIOS 1.8, a cart and its goldens) and AC6502-ASM
+The full run reads AC6502-EMULATOR (its CPU test suites, BIOS 1.8, a cart, its goldens and, with its `node_modules`, its keyboard) and AC6502-ASM
 (BankedDemo's source), expected beside this repository, and needs cc65 and python3. Each folder's `run.sh` names what
 it reads and how to point it elsewhere.
 
 | Folder | What it tests |
 |---|---|
 | [`test/cpu/`](test/cpu/README.md) | the CPU core |
-| `test/machine/` | every address, read and written, under every combination of the switches, with and without a cart; `RDY` holding only a cycle on the bus; `IRQB`, `NMIB` and `RESB`; the RTC Card keeping the clock chip's time at any clock speed, and writing a time it is given back to the chip |
+| `test/machine/` | every address, read and written, under every combination of the switches, with and without a cart; `RDY` holding only a cycle on the bus; `IRQB`, `NMIB` and `RESB`; the RTC Card keeping the clock chip's time at any clock speed, and writing a time it is given back to the chip; the keyboard, each rule of it, and in the full run 400 random sessions of keys, sticks and 65C22 accesses, every answer the same as AC6502-EMULATOR's |
 | `test/storage/` | the Storage Card against a real card's behavior, and its busy handshake with the main loop |
 | [`test/cart/`](test/cart/README.md) | the cart against the Flash Cart contract's shared fixtures |
-| `test/bus/` | the pin code against the model of the board. Each program runs twice, through the pins and with the cards called directly, and must end the same: every kind of access with the RAM switched off and the COB Memory Card on the bus, a 65C22 (the GPIO Card's) and its timer, a card holding `RDY`, the SID, interrupts from the cards, a reset, Run, Stop and Step at random moments, and clocks from 1 MHz to 1 Hz. The code is made late wherever the Teensy can be late, at random and then at every such point in turn. A core slower than `PHI2` must catch up by moving to the period under way, and learn how long a cycle's end takes, with every rule kept. Then each rule is broken on purpose, 26 ways, and each must be caught. `run.sh whole` runs Klaus Dormann's functional test to its end with the RAM switched off, every cycle on the bus |
+| `test/bus/` | the pin code against the model of the board. Each program runs twice, through the pins and with the cards called directly, and must end the same: every kind of access with the RAM switched off and the COB Memory Card on the bus, a 65C22 (the GPIO Card's) and its timer, a card holding `RDY`, the SID, interrupts from the cards, a reset, Run, Stop and Step at random moments, clocks from 1 MHz to 1 Hz, and keys and joystick moves arriving at each clock. The code is made late wherever the Teensy can be late, at random and then at every such point in turn. A core slower than `PHI2` must catch up by moving to the period under way, and learn how long a cycle's end takes, with every rule kept. Then each rule is broken on purpose, 30 ways, and each must be caught. `run.sh whole` runs Klaus Dormann's functional test to its end with the RAM switched off, every cycle on the bus |
 | `test/control/` | the commands, the settings file, uploads (good, short, out of order, the wrong CRC, the wrong place), the XMODEM receiver, the menu's keys and every agent command; then, in the full run, every agent command again against `devsim --serve` through the bench tools' own client, BASIC typed on the console, and an upload through the menu by XMODEM |
 | `test/net/` | the network's request parser, with good requests, every refusal, every request cut off at every byte, and 600,000 random and mangled ones, under the address and undefined-behavior sanitizers; then the server through real sockets with the computer running behind it: every command, every refusal, requests too slow, silent, dripped a byte at a time, cut off, reset, two in one, answers not read, several clients at once, the network turned off and on from each port, a late address, and no connection left open. Then each rule is broken on purpose, 18 ways, and each must be caught. The page is sent whole from its built-in copy, across many passes, a browser's copy is answered 304, and a browser that stops reading is dropped. `run.sh full` runs every agent command over the network against `devsim`, and the page in headless Chrome (`page.mjs`): every control, checked against what the agent port then says; an upload byte for byte; only grays and Bebas Neue; a reload answered 304; the network turned off from the page and back. `run.sh stability` is the stability check before the board: 100,000 commands from four clients, each answer checked, with clients misbehaving meanwhile and the page open in two browsers, the agent port and BASIC answering throughout, the clock at 1 MHz, and devsim's memory and open files the same at the end |
 | `test/video/` | `devsim`'s TMS9918A against AC6502-EMULATOR's goldens, every pixel, and its sprites against the emulator's model in 40 random scenes |

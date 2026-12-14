@@ -145,6 +145,22 @@ class BusRunner {
     uint32_t worstWakeLate = 0;
     int32_t lowestLead = INT32_MAX;
     uint32_t worstEnd = 0;
+#ifdef DBC_KEYS
+    // The diagnostic build's record of the last bytes taken late (the agent's
+    // `keystats`), in clocks.
+    static constexpr uint32_t LATELOG_SIZE = 4;
+    struct LateLogEntry {
+      uint32_t past;       // after PHI2 fell
+      uint32_t wakeLate;   // how late the batch began, after the time it asked for
+      uint32_t ran;        // how long it had run
+      uint32_t events;     // keys and joystick moves it had taken
+      uint32_t period;     // P, the clock it was at
+      bool opened;         // the access went out in this batch, not an earlier one
+    };
+    LateLogEntry lateLog[LATELOG_SIZE] = {};
+    uint32_t lateLogEntered = 0, lateLogWakeLate = 0, lateLogEvents = 0;
+    bool lateLogOpened = false;
+#endif
     void clearWorst() { worstWakeLate = 0; lowestLead = INT32_MAX; worstEnd = 0; }
     // What ending a cycle is allowed, learned as it runs: BUS_END_MAX to start
     // with, and a quarter more than the longest seen. An idle that a cycle's

@@ -82,15 +82,24 @@ class GPIOCard: public IO {
     GPIOAttachment* portA_attachments[MAX_ATTACHMENTS_PER_PORT];
     GPIOAttachment* portB_attachments[MAX_ATTACHMENTS_PER_PORT];
     uint8_t portA_attachmentCount;
-    // The attachments' CA1, CA2, CB1 and CB2 change only with a key or a
-    // joystick (attachmentsChanged()) or an access to the card, so they are
-    // asked again only then, not every cycle.
-    bool attachmentsDirty = true;
     uint8_t portB_attachmentCount;
+    GPIOAttachment* served[2 * MAX_ATTACHMENTS_PER_PORT];  // those that use the control lines, each once
+    uint8_t servedCount;
     
-    // Timing
+    // Timing. The attachments are served only on the next cycle after something
+    // has changed for them (attachmentsDirty) and on the cycle one of them asked
+    // for (serveAt), not every cycle. It takes up to about 1,100 of the Teensy's
+    // clocks (the DEV Board, 2026-12-14), more than there may be between a byte
+    // from the bus and the bus's idle, so after a cycle on the bus they wait for
+    // one that isn't, SERVE_WAIT cycles at most.
+    static constexpr uint8_t SERVE_WAIT = 8;
     uint32_t tickCounter;
-    uint32_t ticksPerMicrosecond;
+    bool attachmentsDirty = true;
+    uint8_t serveWaited;
+    uint32_t serveAt;
+    uint32_t advancedAt;          // the cycle their timers have been brought to
+    uint32_t attachmentsClock;    // the clock they were last served at, in Hz
+    uint32_t nsPerCycle;          // and its cycle
     
     // Internal functions
     void updateIRQ();
@@ -103,17 +112,35 @@ class GPIOCard: public IO {
     void updateCA2();
     void updateCB2();
     void notifyAttachmentsControlLines();
+    void advanceAttachments(uint32_t cycles);
+    void serveAttachments(uint32_t cpuFrequency);
+    void addServed(GPIOAttachment* attachment);
     void sortAttachmentsByPriority();
     
   public:
-    // A key or joystick event has reached the attachments.
+    // A key or joystick event has reached the attachments, or the clock changed.
     void attachmentsChanged() { attachmentsDirty = true; }
+#ifdef DBC_KEYS
+    // The diagnostic build's figures (the agent's `keystats`), in the Teensy's clocks
+    volatile uint32_t statStrobes = 0;      // keys that raised CB1's flag
+    volatile uint32_t statWorstServe = 0;   // the longest serveAttachments()
+    volatile uint32_t statWorstEvent = 0;   // the longest Machine::takeEvent()
+    static uint32_t clocksNow() {
+#if defined(__IMXRT1062__)
+      return *(volatile uint32_t *)0xE0001004;   // DWT_CYCCNT
+#else
+      return 0;
+#endif
+    }
+#endif
     GPIOCard();
     ~GPIOCard() {};
 
     uint8_t read(uint16_t address) override;
     void    write(uint16_t address, uint8_t value) override;
-    uint8_t tick(uint32_t cpuFrequency) override;
+    uint8_t tick(uint32_t cpuFrequency) override { return tick(cpuFrequency, false); }
+    // external: the cycle was on the bus, so its end has no time to spare
+    uint8_t tick(uint32_t cpuFrequency, bool external);
     void    reset() override;
 
     // Attachment management

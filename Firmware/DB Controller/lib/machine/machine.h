@@ -167,9 +167,10 @@ class Machine {
     void endCycle(uint8_t busData, uint8_t busLines);
     // Runs `count` clock cycles, taking the input events first.
     void run(uint32_t count);
-    // The input events, from their ring to the GPIO Card: run() does it, and
-    // the pins' batches do it as they start.
-    void takeEvents();
+    // The oldest input event, from its ring to the GPIO Card; false if there is
+    // none. run() takes them all, and the pins' batches take them when nothing
+    // on the bus is due (BusRunner.cpp).
+    bool takeEvent();
 
     // loop()'s share: the Storage Card's request, and the clock chip's time,
     // in and out. Calls the hardware layer.
@@ -191,7 +192,10 @@ class Machine {
     bool cartLoaded() const { return hasCart; }
 
     void setBus(ExternalBus *bus) { this->bus = bus ? bus : &emptyBus; }
-    void setFrequency(uint32_t hertz) { frequency = hertz; }
+    void setFrequency(uint32_t hertz) {
+      frequency = hertz;
+      gpio.attachmentsChanged();   // the keyboard's timers count cycles
+    }
     uint32_t getFrequency() const { return frequency; }
 
     // The mailboxes (see the top of this file).

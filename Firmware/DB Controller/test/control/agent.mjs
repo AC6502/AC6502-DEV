@@ -156,6 +156,27 @@ try {
   check(a.ok && a.selftest.running && a.selftest.cycles > 900000 && a.selftest.lateIdles === 0 && a.selftest.cpuHz === 600000000 &&
     Array.isArray(a.selftest.problems), `selftest: ${JSON.stringify(a).slice(0, 300)}`)
 
+  // devsim takes the keyboard's diagnostic commands too (DBC_KEYS)
+  a = await ask('keystats clear')
+  const strobes = a.keystats?.strobes
+  check(a.ok && Array.isArray(a.keystats.late), 'keystats')
+  a = await ask('keys 0x13 $15')
+  check(a.ok, 'keys')
+  a = await ask('key 4 down')
+  check(a.ok, 'key down')
+  a = await ask('key 4 up')
+  check(a.ok, 'key up')
+  a = await ask('stick 16')
+  check(a.ok, 'stick')
+  await ask('stick 0')
+  for (const bad of ['keys', 'keys 256', 'key 4', 'key 4 sideways', 'stick x', `keys ${Array(17).fill(4).join(' ')}`]) {
+    a = await ask(bad)
+    check(a.ok === false && a.error === 'bad', `"${bad}" was taken`)
+  }
+  await new Promise((r) => setTimeout(r, 300))
+  a = await ask('keystats')
+  check(a.ok && Number.isInteger(strobes) && a.keystats.strobes >= 3, `three keys went out: ${JSON.stringify(a)}`)
+
   const missed = [...verbs].filter((v) => !covered.has(v))
   check(missed.length === 0, `agent commands not tried: ${missed.join(', ')}`)
 

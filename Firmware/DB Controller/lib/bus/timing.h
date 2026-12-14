@@ -60,9 +60,21 @@ static inline uint32_t busLatchAt(uint32_t period) { return period - 50u; }
 // A batch is woken this long before an external cycle's period begins: the
 // interrupt can be up to 240 clocks late with USB busy (measured on a Teensy).
 #define BUS_MARGIN 500u
+// ...and this long before an external cycle's byte is due, when the batch that
+// put its address out has ended, as it does at 200 kHz and slower. A late
+// address only moves its cycle, but a late byte is the wrong byte, and USB's work
+// has held a batch up 494 clocks (the DEV Board, 2026-12-14). Less than
+// BUS_WAIT_MAX, as a batch ends only with the byte further away than that.
+#define BUS_BYTE_MARGIN 1000u
 // A batch never waits longer than this for a moment to come: it ends, and the
 // next is woken in time for it. So slow clocks never hold the CPU.
 #define BUS_WAIT_MAX 1200u
+// The longest taking one key or joystick move takes (the DEV Board, 2026-12-14:
+// up to 610). One is taken with an access on the bus only if its byte is more
+// than BUS_WAIT_MAX away, so this and the byte's own wait must fit in that.
+#define BUS_EVENT_MAX 700u
+static_assert(BUS_BYTE_MARGIN < BUS_WAIT_MAX, "a batch would be woken for a byte before it has ended");
+static_assert(BUS_EVENT_MAX + 240u < BUS_WAIT_MAX, "no time to take an event while an access waits");
 // The longest an internal cycle can take: the core, the stand-ins, and a PSRAM
 // store miss (measured: about 1,200). With the bus owed an idle sooner than
 // this, the idle is put out before the internal cycle runs.

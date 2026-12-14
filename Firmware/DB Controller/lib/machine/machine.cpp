@@ -16,7 +16,10 @@ Machine::Machine() {
   serial.attach(&serialIn, &serialOut);
 
   // The GPIO Card's attachments, as the DB Emulator had them: the keyboard
-  // matrix first, then the keyboard encoder, then the joysticks.
+  // matrix first, then the keyboard encoder, then the joysticks. The joysticks
+  // share the ports' lines with the keyboard, so both keyboard models see them.
+  keyboardMatrix.attachSticks(&joystickA, &joystickB);
+  keyboardEncoder.attachSticks(&joystickA, &joystickB);
   gpio.attachToPortA(&keyboardMatrix);
   gpio.attachToPortB(&keyboardMatrix);
   gpio.attachToPortA(&keyboardEncoder);
@@ -187,7 +190,7 @@ FASTRUN void Machine::endCycle(uint8_t busData, uint8_t busLines) {
   if (cfg.rtc) irq |= rtc.tick(frequency);
   if (cfg.storage) irq |= storage.tick(frequency);
   if (cfg.serial) irq |= serial.tick(frequency);
-  if (cfg.gpio) irq |= gpio.tick(frequency);
+  if (cfg.gpio) irq |= gpio.tick(frequency, external);
 
   uint8_t in = (uint8_t)((busLines & (W65C02_IRQB | W65C02_NMIB)) | W65C02_RDY | resb);
   if (irq & 0x80) in &= (uint8_t)~W65C02_IRQB;
@@ -198,27 +201,34 @@ FASTRUN void Machine::endCycle(uint8_t busData, uint8_t busLines) {
   cycles++;
 }
 
-void Machine::takeEvents() {
+bool Machine::takeEvent() {
   InputEvent event;
-  while (events.pop(event)) {
-    switch (event.kind) {
-      case INPUT_KEY_DOWN:
-      case INPUT_KEY_UP: {
-        bool down = event.kind == INPUT_KEY_DOWN;
-        keyboardMatrix.updateKey(event.value, down);
-        keyboardEncoder.updateKeyPortB(event.value, down);
-        break;
-      }
-      case INPUT_JOYSTICK:
-        joystickB.updateJoystick(event.value);
-        break;
+#ifdef DBC_KEYS
+  const uint32_t from = GPIOCard::clocksNow();
+#endif
+  if (!events.pop(event)) return false;
+  switch (event.kind) {
+    case INPUT_KEY_DOWN:
+    case INPUT_KEY_UP: {
+      bool down = event.kind == INPUT_KEY_DOWN;
+      keyboardMatrix.updateKey(event.value, down);
+      keyboardEncoder.updateKeyPortB(event.value, down);
+      break;
     }
-    gpio.attachmentsChanged();
+    case INPUT_JOYSTICK:
+      joystickB.updateJoystick(event.value);
+      break;
   }
+  gpio.attachmentsChanged();
+#ifdef DBC_KEYS
+  const uint32_t took = GPIOCard::clocksNow() - from;
+  if (took > gpio.statWorstEvent) gpio.statWorstEvent = took;
+#endif
+  return true;
 }
 
 void Machine::run(uint32_t count) {
-  takeEvents();
+  while (takeEvent()) {}
   while (count--) cycle();
 }
 

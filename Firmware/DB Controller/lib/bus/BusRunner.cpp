@@ -137,6 +137,12 @@ FASTRUN uint32_t BusRunner::batch() {
 #endif
   const int32_t late = (int32_t)(entered - wantedAt);
   if (state == RUNNING && late > 0 && (uint32_t)late > worstWakeLate) worstWakeLate = (uint32_t)late;
+#ifdef DBC_KEYS
+  lateLogEntered = entered;
+  lateLogWakeLate = late > 0 ? (uint32_t)late : 0;
+  lateLogEvents = 0;
+  lateLogOpened = false;
+#endif
 #ifdef DBC_MOVELOG
   moveEntered = entered;
   moveBatchLate = late > 0 ? (uint32_t)late : 0;
@@ -225,7 +231,19 @@ FASTRUN uint32_t BusRunner::batchInner() {
   const uint16_t logEvents = machine.events.count();
   MARK(15);
 #endif
-  machine.takeEvents();
+  // The keys and joystick moves, if the bus is waiting for nothing. One takes
+  // up to about BUS_EVENT_MAX, more than there is when a batch is woken for a
+  // byte (BUS_BYTE_MARGIN before it) or for the idle after it. At a slow clock every
+  // batch can begin like that, so they are also taken below, while an access
+  // has a long time still to go.
+  if (!extOpen && !owed) {
+    while (machine.takeEvent()) {
+      busSpendEvent();
+#ifdef DBC_KEYS
+      lateLogEvents++;
+#endif
+    }
+  }
   MARK(1);
 #ifdef DBC_BUSLOG
   if (markAt - entered > 1000000u) { statEventsAtGap = logEvents; statStageAtGap = dbcStage; statRtcAtGap = busRtcTicks() - rtcBefore; statStallAt = entered; }
@@ -242,13 +260,28 @@ FASTRUN uint32_t BusRunner::batchInner() {
         MARK(3);
       }
       const uint32_t at = extStart + latchAt;
-      if (until(at) > (int32_t)BUS_WAIT_MAX) return BUSLOG_RET(2, wake(at - BUS_MARGIN));
+      if (until(at) > (int32_t)BUS_WAIT_MAX) {
+        if (machine.takeEvent()) {
+          busSpendEvent();
+#ifdef DBC_KEYS
+          lateLogEvents++;
+#endif
+          continue;   // one at a time: there may be no time for another
+        }
+        return BUSLOG_RET(2, wake(at - BUS_BYTE_MARGIN));
+      }
 #ifdef DBC_BUSLOG
       busWaitUntil(at - 40);   // 67 ns before the byte is taken; past BOARD_ACCESS after the rise
       const uint8_t logEarly = pins.dataNow();
 #endif
       busWaitUntil(at);
-      if (until(extStart + P) <= 0) lateLatches++;
+      if (until(extStart + P) <= 0) {
+#ifdef DBC_KEYS
+        lateLog[lateLatches % LATELOG_SIZE] = { (uint32_t)-until(extStart + P), lateLogWakeLate, (uint32_t)(busNow() - lateLogEntered),
+                                                lateLogEvents, P, lateLogOpened };
+#endif
+        lateLatches++;
+      }
 #ifdef DBC_BUSLOG
       const uint32_t logLatchFrom = busNow();
 #endif
@@ -438,6 +471,9 @@ FASTRUN uint32_t BusRunner::batchInner() {
       onCtrl = ctrl;
       onData = data;
       extOpen = true;
+#ifdef DBC_KEYS
+      lateLogOpened = true;
+#endif
       extLinesTaken = false;
       extStart = s;
       extB = B;
