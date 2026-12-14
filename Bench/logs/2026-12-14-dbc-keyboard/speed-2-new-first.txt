@@ -1,0 +1,12 @@
+new keyboard code, first version: 2026-12-14T20:32:49.285Z, build 43f1716b
+since power-on                     {"strobes":0,"worstServe":571,"worstEvents":0,"worstEnd":0,"endBudget":1135}
+BankedDemo-512K.crt, quiet         {"percent":100,"externals":0,"moves":0,"lateIdles":0,"lateLatches":0,"cpu":78.2,"strobes":0,"worstServe":577,"worstEvents":0,"worstEnd":0,"endBudget":1135}
+BankedDemo-512K.crt, quiet         {"percent":99.99,"externals":0,"moves":0,"lateIdles":0,"lateLatches":0,"cpu":78.2,"strobes":0,"worstServe":577,"worstEvents":0,"worstEnd":0,"endBudget":1135}
+BankedDemo-512K.crt, keys          {"percent":99.72,"externals":145882,"moves":13628,"lateIdles":0,"lateLatches":0,"cpu":81.2,"strobes":116,"worstServe":847,"worstEvents":956,"worstEnd":0,"endBudget":1512}
+BankedDemo-512K.crt, keys          {"percent":99.72,"externals":145959,"moves":13258,"lateIdles":0,"lateLatches":0,"cpu":81.2,"strobes":116,"worstServe":825,"worstEvents":956,"worstEnd":0,"endBudget":1512}
+BankedDemo-512K.crt, quiet again   {"percent":99.73,"externals":147256,"moves":13267,"lateIdles":0,"lateLatches":0,"cpu":81.3,"strobes":0,"worstServe":0,"worstEvents":0,"worstEnd":0,"endBudget":1512}
+WizardsLab.crt, quiet              {"percent":83.43,"externals":467229,"moves":835133,"lateIdles":0,"lateLatches":0,"cpu":83.2,"strobes":0,"worstServe":0,"worstEvents":0,"worstEnd":0,"endBudget":1512}
+WizardsLab.crt, quiet              {"percent":83.44,"externals":467246,"moves":835140,"lateIdles":0,"lateLatches":0,"cpu":83.2,"strobes":0,"worstServe":0,"worstEvents":0,"worstEnd":0,"endBudget":1512}
+WizardsLab.crt, keys               {"percent":83.38,"externals":464501,"moves":833065,"lateIdles":0,"lateLatches":0,"cpu":83.2,"strobes":116,"worstServe":825,"worstEvents":956,"worstEnd":0,"endBudget":1512}
+WizardsLab.crt, keys               {"percent":83.39,"externals":464088,"moves":832347,"lateIdles":0,"lateLatches":0,"cpu":83.2,"strobes":116,"worstServe":825,"worstEvents":960,"worstEnd":0,"endBudget":1661}
+WizardsLab.crt, quiet again        {"percent":83.4,"externals":463357,"moves":830415,"lateIdles":0,"lateLatches":0,"cpu":83.2,"strobes":0,"worstServe":0,"worstEvents":0,"worstEnd":0,"endBudget":1661}

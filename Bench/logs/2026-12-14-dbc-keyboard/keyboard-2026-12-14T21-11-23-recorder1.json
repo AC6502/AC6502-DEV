@@ -1,0 +1,46 @@
+{
+  "devsim": false,
+  "clean": false,
+  "broke": null,
+  "steps": [
+    {
+      "id": "K1",
+      "title": "Six keys at once, the port let go, and a stick holding a key back",
+      "status": "pass",
+      "detail": "\"ABCDEF\", on the port 19977-19992 cycles each; let go after 96, then $ff; with LEFT held nothing, then $48",
+      "data": {
+        "codes": "ABCDEF",
+        "holds": [
+          19992,
+          19977,
+          19984,
+          19984,
+          19984,
+          19984
+        ],
+        "release": 96,
+        "resent": 255,
+        "early": 0,
+        "late": 72
+      }
+    },
+    {
+      "id": "K2",
+      "title": "BASIC: a line typed at once, and one typed with LEFT held",
+      "status": "pass",
+      "detail": "at once: ran; with LEFT held: waited, then ran when it was released"
+    },
+    {
+      "id": "K3",
+      "title": "The bus on time while keys go out, 20 s each way",
+      "status": "fail",
+      "detail": "nothing from /dev/cu.usbmodem163125405 for 30 s"
+    },
+    {
+      "id": "K4",
+      "title": "selftest, and the guard",
+      "status": "fail",
+      "detail": "selftest: A key's code is 0 to 255."
+    }
+  ]
+}

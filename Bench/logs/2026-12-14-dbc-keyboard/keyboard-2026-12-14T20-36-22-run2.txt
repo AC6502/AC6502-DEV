@@ -1,0 +1,14 @@
+
+K1. Six keys at once, the port let go, and a stick holding a key back
+  PASS   "ABCDEF", on the port 19984-19985 cycles each; let go after 96, then $ff; with LEFT held nothing, then $48
+
+K2. BASIC: a line typed at once, and one typed with LEFT held
+  PASS   at once: ran; with LEFT held: waited, then ran when it was released
+
+K3. The bus on time while keys go out, 20 s each way
+  PASS   no keys: 1,571,488 on the bus, 0 late idles, 0 late bytes, 0.00% moved, a cycle's end 0 clocks at most, the keyboard's share 0. 938 keys: 1,571,744 on the bus, 0 late idles, 0 late bytes, 0.01% moved, a cycle's end 0 clocks at most, the keyboard's share 1127
+
+K4. selftest, and the guard
+  PASS   999,084 cycles in the second, CPU 74.7%, no problems; normal mode, 0 watchdog warnings, build 0082080a
+
+The keyboard: 4 passed, 0 failed

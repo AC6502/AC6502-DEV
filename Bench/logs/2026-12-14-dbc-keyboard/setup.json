@@ -1,0 +1,24 @@
+{
+  "title": "DB Controller 1.0.1: the keyboard, and bytes taken late at slow clocks",
+  "machine": "DEV",
+  "boards": [
+    {
+      "board": "DEV Board",
+      "rev": "1.0",
+      "repo": "DEV",
+      "note": "its own Teensy 4.1, one 8 MB PSRAM chip on the larger (second) footprint; the SD card DBCONTROL; a coin cell in BT1; nothing in J4, nothing in the USB host port, no Ethernet cable"
+    },
+    {
+      "board": "Backplane",
+      "rev": "1.0",
+      "repo": "COB",
+      "note": "on its ribbon from the DEV Board's J5, no cards on it"
+    }
+  ],
+  "parts": "None on the bus. The keys and the joystick's moves come from the Mac, through the agent port of the diagnostic build devboard_guard_keys",
+  "supply": "the Teensy's USB from the Mac",
+  "jumpers": "none changed; every stand-in inside the DEV",
+  "clock": "1 MHz, and 500, 200 and 100 kHz",
+  "rom": "BIOS 1.8 (AC6502-BIOS v1.x) from the SD card's ROMs/BIOS.bin",
+  "conclusion": "The keyboard behaves as the other machines' does: keys queue, each 20 ms on the port; the port let go in 96 cycles; a held stick holds a key back. Found by testing the slow clocks, and in 1.0.0 too: at 200 kHz and slower, a key arriving while a card was read could make its byte late (35 in 20 s at 100 kHz with keys going out), and so, rarely, could USB's work alone (16 in 24 windows of 20 s). Both fixed: none in the same 24 windows, 5.6 million cycles on the bus. The old code's run failed K1 to K3, as it should. Left on the board: the 1.0.1 release. NOTES.md has the runs."
+}

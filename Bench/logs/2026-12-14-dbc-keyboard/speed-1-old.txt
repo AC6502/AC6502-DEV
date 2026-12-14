@@ -1,0 +1,12 @@
+old keyboard code: 2026-12-14T20:31:33.062Z, build f8d313f3
+since power-on                     {"strobes":0,"worstServe":195,"worstEvents":0,"worstEnd":0,"endBudget":950}
+BankedDemo-512K.crt, quiet         {"percent":100.01,"externals":0,"moves":0,"lateIdles":0,"lateLatches":0,"cpu":82.7,"strobes":0,"worstServe":195,"worstEvents":0,"worstEnd":0,"endBudget":1341}
+BankedDemo-512K.crt, quiet         {"percent":100,"externals":0,"moves":0,"lateIdles":0,"lateLatches":0,"cpu":82.7,"strobes":0,"worstServe":195,"worstEvents":0,"worstEnd":0,"endBudget":1341}
+BankedDemo-512K.crt, keys          {"percent":99.75,"externals":145427,"moves":13252,"lateIdles":0,"lateLatches":0,"cpu":81.9,"strobes":0,"worstServe":194,"worstEvents":909,"worstEnd":0,"endBudget":1341}
+BankedDemo-512K.crt, keys          {"percent":99.73,"externals":146128,"moves":13413,"lateIdles":0,"lateLatches":0,"cpu":81.8,"strobes":0,"worstServe":194,"worstEvents":909,"worstEnd":0,"endBudget":1341}
+BankedDemo-512K.crt, quiet again   {"percent":99.75,"externals":146120,"moves":12707,"lateIdles":0,"lateLatches":0,"cpu":81.9,"strobes":0,"worstServe":0,"worstEvents":0,"worstEnd":0,"endBudget":1341}
+WizardsLab.crt, quiet              {"percent":83.4,"externals":463703,"moves":830708,"lateIdles":0,"lateLatches":0,"cpu":83.2,"strobes":0,"worstServe":0,"worstEvents":0,"worstEnd":0,"endBudget":1341}
+WizardsLab.crt, quiet              {"percent":83.4,"externals":466769,"moves":836174,"lateIdles":0,"lateLatches":0,"cpu":83.2,"strobes":0,"worstServe":0,"worstEvents":0,"worstEnd":0,"endBudget":1341}
+WizardsLab.crt, keys               {"percent":82.99,"externals":463661,"moves":855397,"lateIdles":0,"lateLatches":0,"cpu":83.2,"strobes":0,"worstServe":193,"worstEvents":909,"worstEnd":0,"endBudget":1341}
+WizardsLab.crt, keys               {"percent":83,"externals":462881,"moves":853913,"lateIdles":0,"lateLatches":0,"cpu":83.2,"strobes":0,"worstServe":193,"worstEvents":909,"worstEnd":0,"endBudget":1341}
+WizardsLab.crt, quiet again        {"percent":82.99,"externals":461352,"moves":850683,"lateIdles":0,"lateLatches":0,"cpu":83.2,"strobes":0,"worstServe":0,"worstEvents":0,"worstEnd":0,"endBudget":1341}

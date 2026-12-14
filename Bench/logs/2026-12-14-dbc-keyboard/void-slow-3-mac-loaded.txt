@@ -1,0 +1,14 @@
+VOID: dev-scope never started (its SYS was typed before BASIC could take it), so nothing was on the bus.
+build 8ac121c0
+200 kHz silent    late bytes 0, late idles 0, late batches 0
+200 kHz commands  late bytes 0, late idles 0, late batches 0
+200 kHz keys      late bytes 0, late idles 0, late batches 0
+200 kHz silent    late bytes 0, late idles 0, late batches 0
+200 kHz commands  late bytes 0, late idles 0, late batches 0
+200 kHz keys      late bytes 0, late idles 0, late batches 0
+100 kHz silent    late bytes 0, late idles 0, late batches 0
+100 kHz commands  late bytes 0, late idles 0, late batches 0
+100 kHz keys      late bytes 0, late idles 0, late batches 0
+100 kHz silent    late bytes 0, late idles 0, late batches 0
+100 kHz commands  late bytes 0, late idles 0, late batches 0
+100 kHz keys      late bytes 0, late idles 0, late batches 0

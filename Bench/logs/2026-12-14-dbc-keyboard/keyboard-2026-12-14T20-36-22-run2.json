@@ -1,0 +1,132 @@
+{
+  "devsim": false,
+  "clean": true,
+  "broke": null,
+  "steps": [
+    {
+      "id": "K1",
+      "title": "Six keys at once, the port let go, and a stick holding a key back",
+      "status": "pass",
+      "detail": "\"ABCDEF\", on the port 19984-19985 cycles each; let go after 96, then $ff; with LEFT held nothing, then $48",
+      "data": {
+        "codes": "ABCDEF",
+        "holds": [
+          19985,
+          19984,
+          19984,
+          19984,
+          19984,
+          19984
+        ],
+        "release": 96,
+        "resent": 255,
+        "early": 0,
+        "late": 72
+      }
+    },
+    {
+      "id": "K2",
+      "title": "BASIC: a line typed at once, and one typed with LEFT held",
+      "status": "pass",
+      "detail": "at once: ran; with LEFT held: waited, then ran when it was released"
+    },
+    {
+      "id": "K3",
+      "title": "The bus on time while keys go out, 20 s each way",
+      "status": "pass",
+      "detail": "no keys: 1,571,488 on the bus, 0 late idles, 0 late bytes, 0.00% moved, a cycle's end 0 clocks at most, the keyboard's share 0. 938 keys: 1,571,744 on the bus, 0 late idles, 0 late bytes, 0.01% moved, a cycle's end 0 clocks at most, the keyboard's share 1127",
+      "data": {
+        "quiet": {
+          "sent": 0,
+          "cycles": 20036472,
+          "externals": 1571488,
+          "moves": 0,
+          "lateIdles": 0,
+          "lateLatches": 0,
+          "strobes": 0,
+          "worstServe": 0,
+          "worstEvents": 0,
+          "worstEnd": 0,
+          "endBudget": 1508
+        },
+        "typing": {
+          "sent": 1155,
+          "cycles": 20039736,
+          "externals": 1571744,
+          "moves": 2226,
+          "lateIdles": 0,
+          "lateLatches": 0,
+          "strobes": 938,
+          "worstServe": 1127,
+          "worstEvents": 2650,
+          "worstEnd": 0,
+          "endBudget": 1906
+        }
+      }
+    },
+    {
+      "id": "K4",
+      "title": "selftest, and the guard",
+      "status": "pass",
+      "detail": "999,084 cycles in the second, CPU 74.7%, no problems; normal mode, 0 watchdog warnings, build 0082080a",
+      "data": {
+        "selftest": {
+          "running": true,
+          "frequency": 1000000,
+          "millis": 1000,
+          "cycles": 999084,
+          "externals": 0,
+          "moves": 0,
+          "yields": 0,
+          "batches": 38911,
+          "lateIdles": 0,
+          "lateLatches": 0,
+          "cpuShare": 0.747,
+          "worstWakeLate": 279,
+          "lowestLead": 3140,
+          "worstEnd": 0,
+          "endMax": 200,
+          "phi2Phase": 4,
+          "cpuHz": 600000000,
+          "busHz": 150000000,
+          "psram": 8388608,
+          "sd": true,
+          "sdReadMicros": 1262,
+          "storageBytes": 268435456,
+          "longestPass": 42,
+          "problems": []
+        },
+        "guard": {
+          "ok": true,
+          "fw": "dbc-guard",
+          "build": "0082080a",
+          "mode": "normal",
+          "reason": "power",
+          "srsr": 1,
+          "boots": 1,
+          "watchdogResets": 0,
+          "faultResets": 0,
+          "warnings": 0,
+          "warningsThisBoot": 0,
+          "crash": null,
+          "lastWarning": null,
+          "running": true,
+          "hz": 1000000,
+          "cycles": 176879435,
+          "seconds": 181,
+          "slowSeconds": 50,
+          "rate": 1000002,
+          "minRate": 829352,
+          "maxGapUs": 124037,
+          "maxGapAtCyccnt": 3292273064,
+          "lates": 46,
+          "longestBatchUs": 301,
+          "longestBatchPc6502": 57349,
+          "moves": 5223081,
+          "worstWakeLate": 279,
+          "lowestLead": 3140
+        }
+      }
+    }
+  ]
+}

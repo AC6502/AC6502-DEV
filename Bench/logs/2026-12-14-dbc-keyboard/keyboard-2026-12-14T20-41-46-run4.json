@@ -1,0 +1,173 @@
+{
+  "devsim": false,
+  "clean": false,
+  "broke": null,
+  "steps": [
+    {
+      "id": "K1",
+      "title": "Six keys at once, the port let go, and a stick holding a key back",
+      "status": "pass",
+      "detail": "\"ABCDEF\", on the port 19977-19992 cycles each; let go after 96, then $ff; with LEFT held nothing, then $48",
+      "data": {
+        "codes": "ABCDEF",
+        "holds": [
+          19992,
+          19977,
+          19984,
+          19984,
+          19984,
+          19984
+        ],
+        "release": 96,
+        "resent": 255,
+        "early": 0,
+        "late": 72
+      }
+    },
+    {
+      "id": "K2",
+      "title": "BASIC: a line typed at once, and one typed with LEFT held",
+      "status": "pass",
+      "detail": "at once: ran; with LEFT held: waited, then ran when it was released"
+    },
+    {
+      "id": "K3",
+      "title": "The bus on time while keys go out, 20 s each way",
+      "status": "fail",
+      "detail": "no keys: 0 sent, 1,571,008 on the bus, 0 late idles, 0 late bytes, 0.00% moved, the keyboard 0 clocks at most\n         keys at 1000 kHz: 936 sent, 1,569,720 on the bus, 0 late idles, 0 late bytes, 0.01% moved, the keyboard 574 clocks at most\n         keys at 500 kHz: 943 sent, 785,329 on the bus, 0 late idles, 0 late bytes, 0.00% moved, the keyboard 574 clocks at most\n         keys at 200 kHz: 943 sent, 314,141 on the bus, 25 late idles, 27 late bytes, 0.00% moved, the keyboard 783 clocks at most\n         keys at 100 kHz: 945 sent, 157,031 on the bus, 0 late idles, 23 late bytes, 0.00% moved, the keyboard 574 clocks at most",
+      "data": {
+        "no keys": {
+          "sent": 0,
+          "cycles": 20030352,
+          "externals": 1571008,
+          "moves": 1,
+          "lateIdles": 0,
+          "lateLatches": 0,
+          "strobes": 0,
+          "worstServe": 0,
+          "worstEvents": 0,
+          "worstEnd": 0,
+          "endBudget": 1353
+        },
+        "keys at 1000 kHz": {
+          "sent": 1155,
+          "cycles": 20013930,
+          "externals": 1569720,
+          "moves": 2853,
+          "lateIdles": 0,
+          "lateLatches": 0,
+          "strobes": 936,
+          "worstServe": 574,
+          "worstEvents": 2681,
+          "worstEnd": 0,
+          "endBudget": 1353
+        },
+        "keys at 500 kHz": {
+          "sent": 1164,
+          "cycles": 10012949,
+          "externals": 785329,
+          "moves": 422,
+          "lateIdles": 0,
+          "lateLatches": 0,
+          "strobes": 943,
+          "worstServe": 574,
+          "worstEvents": 2681,
+          "worstEnd": 0,
+          "endBudget": 1353
+        },
+        "keys at 200 kHz": {
+          "sent": 1164,
+          "cycles": 4005298,
+          "externals": 314141,
+          "moves": 66,
+          "lateIdles": 25,
+          "lateLatches": 27,
+          "strobes": 943,
+          "worstServe": 783,
+          "worstEvents": 2681,
+          "worstEnd": 0,
+          "endBudget": 1353
+        },
+        "keys at 100 kHz": {
+          "sent": 1164,
+          "cycles": 2002147,
+          "externals": 157031,
+          "moves": 0,
+          "lateIdles": 0,
+          "lateLatches": 23,
+          "strobes": 945,
+          "worstServe": 574,
+          "worstEvents": 2681,
+          "worstEnd": 731,
+          "endBudget": 1353
+        }
+      }
+    },
+    {
+      "id": "K4",
+      "title": "selftest, and the guard",
+      "status": "pass",
+      "detail": "999,170 cycles in the second, CPU 78.8%, The core and the bus took more than three quarters of the CPU; normal mode, 0 watchdog warnings, build 97beef00",
+      "data": {
+        "selftest": {
+          "running": true,
+          "frequency": 1000000,
+          "millis": 1000,
+          "cycles": 999170,
+          "externals": 0,
+          "moves": 0,
+          "yields": 0,
+          "batches": 32575,
+          "lateIdles": 0,
+          "lateLatches": 0,
+          "cpuShare": 0.788,
+          "worstWakeLate": 284,
+          "lowestLead": 3006,
+          "worstEnd": 0,
+          "endMax": 200,
+          "phi2Phase": 2,
+          "cpuHz": 600000000,
+          "busHz": 150000000,
+          "psram": 8388608,
+          "sd": true,
+          "sdReadMicros": 1250,
+          "storageBytes": 268435456,
+          "longestPass": 57,
+          "problems": [
+            "The core and the bus took more than three quarters of the CPU"
+          ]
+        },
+        "guard": {
+          "ok": true,
+          "fw": "dbc-guard",
+          "build": "97beef00",
+          "mode": "normal",
+          "reason": "power",
+          "srsr": 1,
+          "boots": 1,
+          "watchdogResets": 0,
+          "faultResets": 0,
+          "warnings": 0,
+          "warningsThisBoot": 0,
+          "crash": null,
+          "lastWarning": null,
+          "running": true,
+          "hz": 1000000,
+          "cycles": 110486201,
+          "seconds": 154,
+          "slowSeconds": 4,
+          "rate": 999997,
+          "minRate": 99997,
+          "maxGapUs": 53168,
+          "maxGapAtCyccnt": 314751240,
+          "lates": 27,
+          "longestBatchUs": 153,
+          "longestBatchPc6502": 46009,
+          "moves": 161415,
+          "worstWakeLate": 284,
+          "lowestLead": 3006
+        }
+      }
+    }
+  ]
+}

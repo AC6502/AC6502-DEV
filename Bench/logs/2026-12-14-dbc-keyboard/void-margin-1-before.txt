@@ -1,0 +1,27 @@
+VOID: dev-scope never started (its SYS was typed before BASIC could take it), so nothing was on the bus.
+before the margin change: build 8ac121c0
+200 kHz commands  late bytes 0, late idles 0 
+200 kHz keys      late bytes 0, late idles 0 
+100 kHz commands  late bytes 0, late idles 0 
+100 kHz keys      late bytes 0, late idles 0 
+200 kHz commands  late bytes 0, late idles 0 
+200 kHz keys      late bytes 0, late idles 0 
+100 kHz commands  late bytes 0, late idles 0 
+100 kHz keys      late bytes 0, late idles 0 
+200 kHz commands  late bytes 0, late idles 0 
+200 kHz keys      late bytes 0, late idles 0 
+100 kHz commands  late bytes 0, late idles 0 
+100 kHz keys      late bytes 0, late idles 0 
+200 kHz commands  late bytes 0, late idles 0 
+200 kHz keys      late bytes 0, late idles 0 
+100 kHz commands  late bytes 0, late idles 0 
+100 kHz keys      late bytes 0, late idles 0 
+200 kHz commands  late bytes 0, late idles 0 
+200 kHz keys      late bytes 0, late idles 0 
+100 kHz commands  late bytes 0, late idles 0 
+100 kHz keys      late bytes 0, late idles 0 
+200 kHz commands  late bytes 0, late idles 0 
+200 kHz keys      late bytes 0, late idles 0 
+100 kHz commands  late bytes 0, late idles 0 
+100 kHz keys      late bytes 0, late idles 0 
+totals {"commands":{"windows":12,"externals":0,"lateBytes":0,"lateIdles":0},"keys":{"windows":12,"externals":0,"lateBytes":0,"lateIdles":0}}

@@ -1,0 +1,18 @@
+
+K1. Six keys at once, the port let go, and a stick holding a key back
+  FAIL   six keys arrived: never
+
+K2. BASIC: a line typed at once, and one typed with LEFT held
+  FAIL   at once: did not run; with LEFT held: waited, then did not run when it was released
+
+K3. The bus on time while keys go out, 20 s each way
+  FAIL   no keys: 0 sent, 1,571,196 on the bus, 0 late idles, 0 late bytes, 0.00% moved, the keyboard 196 clocks at most
+         keys at 1000 kHz: 0 sent, 1,569,196 on the bus, 0 late idles, 0 late bytes, 0.01% moved, the keyboard 196 clocks at most
+         keys at 500 kHz: 0 sent, 786,302 on the bus, 0 late idles, 0 late bytes, 0.00% moved, the keyboard 194 clocks at most
+         keys at 200 kHz: 0 sent, 313,732 on the bus, 22 late idles, 25 late bytes, 0.00% moved, the keyboard 194 clocks at most
+         keys at 100 kHz: 0 sent, 156,905 on the bus, 0 late idles, 35 late bytes, 0.00% moved, the keyboard 195 clocks at most
+
+K4. selftest, and the guard
+  PASS   999,210 cycles in the second, CPU 74.1%, no problems; normal mode, 0 watchdog warnings, build f8d313f3
+
+The keyboard: 1 passed, 3 failed

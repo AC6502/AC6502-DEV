@@ -7,6 +7,21 @@ one-line pointer under *Sessions on other machines*. How the folders are laid ou
 
 ---
 
+## 2026-12-14 · DB Controller 1.0.1: the keyboard, and bytes taken late at slow clocks
+<!-- bench session: logs/2026-12-14-dbc-keyboard/ -->
+
+- **Machine:** DEV: the DEV Board Rev 1.0, its own Teensy 4.1, one 8 MB PSRAM chip on the larger (second) footprint; the SD card DBCONTROL; a coin cell in BT1; nothing in J4, nothing in the USB host port, no Ethernet cable; the Backplane Rev 1.0 (AC6502-COB), on its ribbon from the DEV Board's J5, no cards on it
+- **Parts:** None on the bus. The keys and the joystick's moves come from the Mac, through the agent port of the diagnostic build devboard_guard_keys
+- **Supply:** the Teensy's USB from the Mac
+- **Jumpers and switches:** none changed; every stand-in inside the DEV
+- **Clock:** 1 MHz, and 500, 200 and 100 kHz
+- **ROM:** BIOS 1.8 (AC6502-BIOS v1.x) from the SD card's ROMs/BIOS.bin
+- **Program:** `keyboard`
+- **Result**, run by run in order:
+  - `keyboard` ×11: clean (run1), clean (run2), clean (run3), fail (run4), fail (old-keyboard-code), fail (final1), fail (final2), fail (recorder1), fail (recorder2), clean (1.0.1-a), clean (1.0.1-b)
+- **Log:** [`logs/2026-12-14-dbc-keyboard/`](logs/2026-12-14-dbc-keyboard/)
+- **Conclusion:** The keyboard behaves as the other machines' does: keys queue, each 20 ms on the port; the port let go in 96 cycles; a held stick holds a key back. Found by testing the slow clocks, and in 1.0.0 too: at 200 kHz and slower, a key arriving while a card was read could make its byte late (35 in 20 s at 100 kHz with keys going out), and so, rarely, could USB's work alone (16 in 24 windows of 20 s). Both fixed: none in the same 24 windows, 5.6 million cycles on the bus. The old code's run failed K1 to K3, as it should. Left on the board: the 1.0.1 release. NOTES.md has the runs.
+
 ## 2026-12-08 · DB Controller sitting 3, cut down: the bench test on the release build
 <!-- bench session: logs/2026-12-08-dbc-sitting3/ -->
 

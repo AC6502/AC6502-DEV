@@ -1,0 +1,12 @@
+new keyboard code, trimmed: 2026-12-14T20:34:55.026Z, build 0082080a
+since power-on                     {"strobes":0,"worstServe":410,"worstEvents":0,"worstEnd":0,"endBudget":933}
+BankedDemo-512K.crt, quiet         {"percent":100.01,"externals":0,"moves":0,"lateIdles":0,"lateLatches":0,"cpu":78.5,"strobes":0,"worstServe":414,"worstEvents":0,"worstEnd":0,"endBudget":1118}
+BankedDemo-512K.crt, quiet         {"percent":99.99,"externals":0,"moves":0,"lateIdles":0,"lateLatches":0,"cpu":78.5,"strobes":0,"worstServe":414,"worstEvents":0,"worstEnd":0,"endBudget":1118}
+BankedDemo-512K.crt, keys          {"percent":99.74,"externals":145972,"moves":13221,"lateIdles":0,"lateLatches":0,"cpu":82.5,"strobes":116,"worstServe":707,"worstEvents":952,"worstEnd":0,"endBudget":1323}
+BankedDemo-512K.crt, keys          {"percent":99.74,"externals":146219,"moves":13367,"lateIdles":0,"lateLatches":0,"cpu":82.5,"strobes":116,"worstServe":860,"worstEvents":952,"worstEnd":0,"endBudget":1508}
+BankedDemo-512K.crt, quiet again   {"percent":99.74,"externals":147219,"moves":13007,"lateIdles":0,"lateLatches":0,"cpu":82.5,"strobes":0,"worstServe":0,"worstEvents":0,"worstEnd":0,"endBudget":1508}
+WizardsLab.crt, quiet              {"percent":83.31,"externals":465891,"moves":840231,"lateIdles":0,"lateLatches":0,"cpu":83.2,"strobes":0,"worstServe":0,"worstEvents":0,"worstEnd":0,"endBudget":1508}
+WizardsLab.crt, quiet              {"percent":83.32,"externals":466392,"moves":841139,"lateIdles":0,"lateLatches":0,"cpu":83.2,"strobes":0,"worstServe":0,"worstEvents":0,"worstEnd":0,"endBudget":1508}
+WizardsLab.crt, keys               {"percent":82.93,"externals":462125,"moves":855642,"lateIdles":0,"lateLatches":0,"cpu":83.2,"strobes":116,"worstServe":577,"worstEvents":947,"worstEnd":0,"endBudget":1508}
+WizardsLab.crt, keys               {"percent":82.95,"externals":462747,"moves":856737,"lateIdles":0,"lateLatches":0,"cpu":83.2,"strobes":116,"worstServe":577,"worstEvents":948,"worstEnd":0,"endBudget":1508}
+WizardsLab.crt, quiet again        {"percent":82.93,"externals":461116,"moves":853117,"lateIdles":0,"lateLatches":0,"cpu":83.1,"strobes":0,"worstServe":0,"worstEvents":0,"worstEnd":0,"endBudget":1508}

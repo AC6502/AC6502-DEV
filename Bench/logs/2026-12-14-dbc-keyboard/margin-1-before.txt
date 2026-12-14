@@ -1,0 +1,26 @@
+before the margin change: build 8ac121c0
+200 kHz commands  late bytes 1, late idles 0, 314,156 on the bus {"past":13,"wakeLate":467,"ran":100,"events":0,"period":3000,"opened":false}
+200 kHz keys      late bytes 0, late idles 0, 313,974 on the bus 
+100 kHz commands  late bytes 0, late idles 0, 157,152 on the bus 
+100 kHz keys      late bytes 0, late idles 0, 157,041 on the bus 
+200 kHz commands  late bytes 0, late idles 0, 314,280 on the bus 
+200 kHz keys      late bytes 0, late idles 0, 313,951 on the bus 
+100 kHz commands  late bytes 1, late idles 0, 157,233 on the bus {"past":26,"wakeLate":481,"ran":99,"events":0,"period":6000,"opened":false}
+100 kHz keys      late bytes 0, late idles 0, 157,081 on the bus 
+200 kHz commands  late bytes 2, late idles 0, 314,405 on the bus {"past":24,"wakeLate":479,"ran":99,"events":0,"period":3000,"opened":false} {"past":20,"wakeLate":475,"ran":99,"events":0,"period":3000,"opened":false}
+200 kHz keys      late bytes 2, late idles 0, 313,932 on the bus {"past":12,"wakeLate":466,"ran":100,"events":0,"period":3000,"opened":false} {"past":35,"wakeLate":494,"ran":95,"events":0,"period":3000,"opened":false}
+100 kHz commands  late bytes 0, late idles 0, 157,105 on the bus 
+100 kHz keys      late bytes 0, late idles 0, 156,943 on the bus 
+200 kHz commands  late bytes 0, late idles 0, 314,150 on the bus 
+200 kHz keys      late bytes 0, late idles 0, 314,426 on the bus 
+100 kHz commands  late bytes 0, late idles 0, 157,134 on the bus 
+100 kHz keys      late bytes 1, late idles 0, 157,193 on the bus {"past":32,"wakeLate":491,"ran":95,"events":0,"period":6000,"opened":false}
+200 kHz commands  late bytes 1, late idles 0, 314,221 on the bus {"past":30,"wakeLate":485,"ran":99,"events":0,"period":3000,"opened":false}
+200 kHz keys      late bytes 2, late idles 0, 313,977 on the bus {"past":33,"wakeLate":487,"ran":100,"events":0,"period":3000,"opened":false} {"past":13,"wakeLate":467,"ran":100,"events":0,"period":3000,"opened":false}
+100 kHz commands  late bytes 1, late idles 0, 157,014 on the bus {"past":11,"wakeLate":469,"ran":96,"events":0,"period":6000,"opened":false}
+100 kHz keys      late bytes 2, late idles 0, 156,891 on the bus {"past":32,"wakeLate":491,"ran":95,"events":0,"period":6000,"opened":false} {"past":16,"wakeLate":475,"ran":95,"events":0,"period":6000,"opened":false}
+200 kHz commands  late bytes 0, late idles 0, 314,037 on the bus 
+200 kHz keys      late bytes 2, late idles 0, 313,777 on the bus {"past":13,"wakeLate":467,"ran":100,"events":0,"period":3000,"opened":false} {"past":28,"wakeLate":483,"ran":99,"events":0,"period":3000,"opened":false}
+100 kHz commands  late bytes 0, late idles 0, 157,058 on the bus 
+100 kHz keys      late bytes 1, late idles 0, 157,196 on the bus {"past":24,"wakeLate":483,"ran":95,"events":0,"period":6000,"opened":false}
+totals {"commands":{"windows":12,"externals":2827945,"lateBytes":6,"lateIdles":0},"keys":{"windows":12,"externals":2826382,"lateBytes":10,"lateIdles":0}}, 1 lines sent again

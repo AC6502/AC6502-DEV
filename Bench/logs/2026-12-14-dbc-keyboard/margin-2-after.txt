@@ -1,0 +1,26 @@
+after the margin change: build 4c8d1e1b
+200 kHz commands  late bytes 0, late idles 0, 314,016 on the bus 
+200 kHz keys      late bytes 0, late idles 0, 314,430 on the bus 
+100 kHz commands  late bytes 0, late idles 0, 157,254 on the bus 
+100 kHz keys      late bytes 0, late idles 0, 157,078 on the bus 
+200 kHz commands  late bytes 0, late idles 0, 314,144 on the bus 
+200 kHz keys      late bytes 0, late idles 0, 314,274 on the bus 
+100 kHz commands  late bytes 0, late idles 0, 157,203 on the bus 
+100 kHz keys      late bytes 0, late idles 0, 157,203 on the bus 
+200 kHz commands  late bytes 0, late idles 0, 314,334 on the bus 
+200 kHz keys      late bytes 0, late idles 0, 313,912 on the bus 
+100 kHz commands  late bytes 0, late idles 0, 157,215 on the bus 
+100 kHz keys      late bytes 0, late idles 0, 156,975 on the bus 
+200 kHz commands  late bytes 0, late idles 0, 314,270 on the bus 
+200 kHz keys      late bytes 0, late idles 0, 314,346 on the bus 
+100 kHz commands  late bytes 0, late idles 0, 156,958 on the bus 
+100 kHz keys      late bytes 0, late idles 0, 156,916 on the bus 
+200 kHz commands  late bytes 0, late idles 0, 313,818 on the bus 
+200 kHz keys      late bytes 0, late idles 0, 313,780 on the bus 
+100 kHz commands  late bytes 0, late idles 0, 156,948 on the bus 
+100 kHz keys      late bytes 0, late idles 0, 156,882 on the bus 
+200 kHz commands  late bytes 0, late idles 0, 314,014 on the bus 
+200 kHz keys      late bytes 0, late idles 0, 314,206 on the bus 
+100 kHz commands  late bytes 0, late idles 0, 157,230 on the bus 
+100 kHz keys      late bytes 0, late idles 0, 157,080 on the bus 
+totals {"commands":{"windows":12,"externals":2827404,"lateBytes":0,"lateIdles":0},"keys":{"windows":12,"externals":2827082,"lateBytes":0,"lateIdles":0}}
