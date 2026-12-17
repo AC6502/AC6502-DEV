@@ -47,7 +47,7 @@ How to build each board, where it needs more than its parts list.
 **DEV Board**
 
 **Rev 1.0's limits:**
-- **Pull-ups:** fit 10kΩ for R1–R4, as the parts list says. Rev 1.0 was first drawn with 1kΩ there, and its files have said 10kΩ since 2026-11-04. With a 1kΩ pull-up, a device that pulls `IRQB` low sinks 5 mA, more than the 3.2 mA that the W65C22's and W65C21's IRQ outputs are rated for.
+- **Pull-ups:** fit 10kΩ for R1–R4, as the parts list says. Rev 1.0 was first drawn with 1kΩ there, and its files have said 10kΩ since 2026-11-04. The boards JLCPCB made, the ones on sale and the tested board all have 1kΩ there (owner, 2026-12-17), so replace them. With a 1kΩ pull-up, a device that pulls `IRQB` low sinks 5 mA, more than the 3.2 mA that the W65C22's and W65C21's IRQ outputs are rated for.
 
 **Building a Rev 1.0:** nothing to do, as built. Rev 1.1 moves two designators on the silkscreen, and pulls J6's CC pins up to `5V_HOST` through R9 and R10 (56 kΩ), as a USB-C host should; Rev 1.0 pulls them down to GND. A keyboard or controller through a USB-A adapter, or one that simply runs from VBUS, works on Rev 1.0, as tested. A device on a USB-C to USB-C cable that waits for a host's pull-up may stay off. To make a Rev 1.0 match Rev 1.1 (optional, not yet tried): lift the GND end of R9 and of R10 (pad 1, away from J6's CC tracks) off its pad, and wire both lifted ends to `5V_HOST` at J7 pin 1. The [DEV Rev 1.0 Build Guide](Docs/Build%20Guide/Rev%201.0/DEV%20Build%20Guide.pdf) has the pull-up check as change 1 and this optional change as change 2, each with a figure.
 
@@ -136,14 +136,14 @@ Cart files: [digikey.csv](BOM/DEV%20Board/Rev%201.0/digikey.csv), [mouser.csv](B
 | J7 | 1 | USB HOST | Pin header 1×5, 2.54 mm, cut from a strip | [S1011EC-40-ND](https://www.digikey.com/en/products/filter?keywords=S1011EC-40-ND) | [200-TSW14007TS](https://www.mouser.com/ProductDetail/200-TSW14007TS) |  | |
 | J8 | 1 | RJ45_LED | Taoglas TMJDD111B083FC2A1D | [931-TMJDD111B083FC2A1D-ND](https://www.digikey.com/en/products/filter?keywords=931-TMJDD111B083FC2A1D-ND) | [960-TDD111B083FC2A1D](https://www.mouser.com/ProductDetail/960-TDD111B083FC2A1D) |  | |
 | J9 | 1 | ETHERNET | Adam Tech 2PH2-06-UA | [2057-2PH2-06-UA-ND](https://www.digikey.com/en/products/filter?keywords=2057-2PH2-06-UA-ND) | [200-TMM10301TD](https://www.mouser.com/ProductDetail/200-TMM10301TD) |  | |
-| R1–R4 | 4 | 10k | YAGEO RC0805FR-0710KL | [311-10.0KCRCT-ND](https://www.digikey.com/en/products/filter?keywords=311-10.0KCRCT-ND) | [603-RC0805FR-0710KL](https://www.mouser.com/ProductDetail/603-RC0805FR-0710KL) | LCSC [C17414](https://www.lcsc.com/search?q=C17414) | Yes |
+| R1–R4 | 4 | 10k | YAGEO RC0805FR-0710KL | [311-10.0KCRCT-ND](https://www.digikey.com/en/products/filter?keywords=311-10.0KCRCT-ND) | [603-RC0805FR-0710KL](https://www.mouser.com/ProductDetail/603-RC0805FR-0710KL) | LCSC [C17414](https://www.lcsc.com/search?q=C17414) | No: 1k is soldered here; replace it |
 | R5–R8 | 4 | 1k | YAGEO RC0805FR-071KL | [311-1.00KCRCT-ND](https://www.digikey.com/en/products/filter?keywords=311-1.00KCRCT-ND) | [603-RC0805FR-071KL](https://www.mouser.com/ProductDetail/603-RC0805FR-071KL) | LCSC [C17513](https://www.lcsc.com/search?q=C17513) | Yes |
 | R9, R10 | 2 | 56k | YAGEO RC0805FR-0756KL | [311-56.0KCRCT-ND](https://www.digikey.com/en/products/filter?keywords=311-56.0KCRCT-ND) | [603-RC0805FR-0756KL](https://www.mouser.com/ProductDetail/603-RC0805FR-0756KL) | LCSC [C169923](https://www.lcsc.com/search?q=C169923) | Yes |
 | R11 | 1 | 150 | YAGEO RC0805FR-07150RL | [311-150CRCT-ND](https://www.digikey.com/en/products/filter?keywords=311-150CRCT-ND) | [603-RC0805FR-07150RL](https://www.mouser.com/ProductDetail/603-RC0805FR-07150RL) | LCSC [C17471](https://www.lcsc.com/search?q=C17471) | Yes |
-| SW1 | 1 | Run/Stop | TS-1187A-B-A-B |  |  | LCSC [C318884](https://www.lcsc.com/search?q=C318884) | |
-| SW2 | 1 | Step | TS-1187A-B-A-B |  |  | LCSC [C318884](https://www.lcsc.com/search?q=C318884) | |
-| SW3 | 1 | Clock | TS-1187A-B-A-B |  |  | LCSC [C318884](https://www.lcsc.com/search?q=C318884) | |
-| SW4 | 1 | Reset | TS-1187A-B-A-B |  |  | LCSC [C318884](https://www.lcsc.com/search?q=C318884) | |
+| SW1 | 1 | Run/Stop | TS-1187A-B-A-B |  |  | LCSC [C318884](https://www.lcsc.com/search?q=C318884) | Yes |
+| SW2 | 1 | Step | TS-1187A-B-A-B |  |  | LCSC [C318884](https://www.lcsc.com/search?q=C318884) | Yes |
+| SW3 | 1 | Clock | TS-1187A-B-A-B |  |  | LCSC [C318884](https://www.lcsc.com/search?q=C318884) | Yes |
+| SW4 | 1 | Reset | TS-1187A-B-A-B |  |  | LCSC [C318884](https://www.lcsc.com/search?q=C318884) | Yes |
 | U1–U3, U5, U6 | 5 | SN74LVC4245APWR | Texas Instruments SN74LVC4245APWR | [296-12183-1-ND](https://www.digikey.com/en/products/filter?keywords=296-12183-1-ND) | [595-SN74LVC4245APWR](https://www.mouser.com/ProductDetail/595-SN74LVC4245APWR) | LCSC [C7859](https://www.lcsc.com/search?q=C7859) | Yes |
 | U4 | 1 | Teensy4.1 | Teensy4.1, Teensy41 |  |  | [PJRC](https://www.pjrc.com/store/teensy41.html) | |
 | U4 | 2 | | Pin socket 1×24, 2.54 mm, 8.5 mm tall | [S7022-ND](https://www.digikey.com/en/products/filter?keywords=S7022-ND) | [200-SSW12401TS](https://www.mouser.com/ProductDetail/200-SSW12401TS) |  | |

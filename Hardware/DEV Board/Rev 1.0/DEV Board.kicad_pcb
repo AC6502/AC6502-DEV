@@ -6358,7 +6358,7 @@
 		(path "/56ec4c78-85da-4ec6-843b-a37034ab90bc")
 		(sheetname "/")
 		(sheetfile "DEV Board.kicad_sch")
-		(attr through_hole)
+		(attr smd)
 		(fp_line
 			(start 2.25 -2.55)
 			(end -2.25 -2.55)
@@ -6808,7 +6808,7 @@
 		(path "/85347f3c-bed3-4d3d-aa58-53f66ec0b661")
 		(sheetname "/")
 		(sheetfile "DEV Board.kicad_sch")
-		(attr through_hole)
+		(attr smd)
 		(fp_line
 			(start 2.25 -2.55)
 			(end -2.25 -2.55)
@@ -7258,7 +7258,7 @@
 		(path "/4b913650-5e12-4e6e-b968-17d75045eb9c")
 		(sheetname "/")
 		(sheetfile "DEV Board.kicad_sch")
-		(attr through_hole)
+		(attr smd)
 		(fp_line
 			(start 2.25 -2.55)
 			(end -2.25 -2.55)
@@ -14449,7 +14449,7 @@
 		(path "/9a7511a3-9d82-4732-b6e3-55cd545f5de0")
 		(sheetname "/")
 		(sheetfile "DEV Board.kicad_sch")
-		(attr through_hole)
+		(attr smd)
 		(fp_line
 			(start 2.25 -2.55)
 			(end -2.25 -2.55)
