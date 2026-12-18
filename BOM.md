@@ -9,7 +9,7 @@ Every part for every board in this repository, by revision, with supplier number
 3. **Order from the table for your revision.** Each revision links to files you can upload to Digi-Key and Mouser. Those files are for one board, so multiply the quantities if you're building more. If a site asks which column is which, the first column is its part number and the third is the quantity. A cart only holds what that supplier sells, so check the table for anything else, such as chips from Jameco.
 4. **Set the jumpers** before the first power-up. The README's [Jumpers](Hardware/README.md#jumpers) section says which ones each board needs, and the table for your revision lists the shunts.
 
-**Pre-soldered parts.** Some boards on Tindie come with their surface-mount parts already soldered. Parts marked **Yes** under Pre-soldered are the ones soldered on those boards. Check your listing, because others are sold as a bare PCB. Each revision that has such parts also has a `through-hole` cart that leaves them out. To solder a bare board yourself, use the full cart.
+**Pre-soldered parts.** JLCPCB can solder a board's surface-mount parts when it makes the board. Parts marked **Yes** under Pre-soldered are the ones it fits when you order assembly with the files in `Production/`. Each revision that has such parts also has a `through-hole` cart that leaves them out. To solder a bare board yourself, use the full cart.
 
 **Suppliers.** Every part has one set of numbers, so the same resistor is the same order line on every board. The numbers were read from Digi-Key and Mouser on 2026-11-04, and stock changes. A blank supplier cell means that supplier doesn't sell the part, or only sells it in bulk.
 
@@ -47,7 +47,7 @@ How to build each board, where it needs more than its parts list.
 **DEV Board**
 
 **Rev 1.0's limits:**
-- **Pull-ups:** fit 10kΩ for R1–R4, as the parts list says. Rev 1.0 was first drawn with 1kΩ there, and its files have said 10kΩ since 2026-11-04. The boards JLCPCB made, the ones on sale and the tested board all have 1kΩ there (owner, 2026-12-17), so replace them. With a 1kΩ pull-up, a device that pulls `IRQB` low sinks 5 mA, more than the 3.2 mA that the W65C22's and W65C21's IRQ outputs are rated for.
+- **Pull-ups:** fit 10kΩ for R1–R4, as the parts list says. Rev 1.0 was first drawn with 1kΩ there, and its files have said 10kΩ since 2026-11-04. The boards JLCPCB made, the tested one included, all have 1kΩ there (owner, 2026-12-17), so replace them. With a 1kΩ pull-up, a device that pulls `IRQB` low sinks 5 mA, more than the 3.2 mA that the W65C22's and W65C21's IRQ outputs are rated for.
 
 **Building a Rev 1.0:** nothing to do, as built. Rev 1.1 moves two designators on the silkscreen, and pulls J6's CC pins up to `5V_HOST` through R9 and R10 (56 kΩ), as a USB-C host should; Rev 1.0 pulls them down to GND. A keyboard or controller through a USB-A adapter, or one that simply runs from VBUS, works on Rev 1.0, as tested. A device on a USB-C to USB-C cable that waits for a host's pull-up may stay off. To make a Rev 1.0 match Rev 1.1 (optional, not yet tried): lift the GND end of R9 and of R10 (pad 1, away from J6's CC tracks) off its pad, and wire both lifted ends to `5V_HOST` at J7 pin 1. The [DEV Rev 1.0 Build Guide](Docs/Build%20Guide/Rev%201.0/DEV%20Build%20Guide.pdf) has the pull-up check as change 1 and this optional change as change 2, each with a figure.
 

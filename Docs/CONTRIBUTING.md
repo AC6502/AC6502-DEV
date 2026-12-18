@@ -29,7 +29,7 @@ forge makes these. Its [list of tools](https://github.com/AC6502/AC6502-FORGE/bl
 
 | Generated | From | By, in forge |
 |---|---|---|
-| The README's *Which revision to make* table, `REVISIONS.md` | `Data/orders.json`, `tindie.json`, the revision audit | `revision-audit/register.py` |
+| The README's *Which revision to make* table, `REVISIONS.md` | `Data/orders.json`, the revision audit | `revision-audit/register.py` |
 | `BOM.md`, the Digi-Key and Mouser carts in `BOM/` | the PCBs, the parts catalog (forge's `bom/catalog.json`), `Data/assignment.json`, `bom.json`, `jumpers.json` | `bom/gen_bom.py` |
 | `Hardware/README.md`'s *Works with the stock BIOS*, *Jumpers* and *Off-board headers* | `Data/bios.json`, `jumpers.json`, `offboard.json`, the rules in forge's `offboard/offboard.json`, and the PCBs | `bios/gen.py`, `jumpers/gen.py`, `offboard/gen.py` |
 | `Production/`, the schematic PDFs in `Schematics/`, the STEP models in `CAD/Models/` | the KiCad files, forge's `production/options.json` | `production/` |
