@@ -4,7 +4,7 @@ from guide import *  # noqa: F401,F403
 from figs import marked
 
 NEEDS = {
-    ('DEV Board', '1.0'): 'Nothing as built. Check R1–R4 are 10 kΩ (change 1); change 2 is optional. <i>Fitting the Teensy 4.1</i> says how to join its USB host, Ethernet and battery',
+    ('DEV Board', '1.0'): 'Nothing: changes 1 and 2 are both optional. <i>Fitting the Teensy 4.1</i> says how to join its USB host, Ethernet and battery',
     ('DEV Board', '1.1'): 'Nothing by hand. <i>Fitting the Teensy 4.1</i> says how to join its USB host, Ethernet and battery',
 }
 

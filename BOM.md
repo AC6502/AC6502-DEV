@@ -32,7 +32,7 @@ These change what you buy or fit. The boards themselves stay as they were made.
 
 | Board | Revision | Parts | Issue |
 |---|---|---|---|
-| DEV Board | 1.0 | R1–R4 | Fit 10k, not 1k. If your board came with 1k soldered here, replace it. See the build notes. |
+| DEV Board | 1.0 | R1–R4 | Optional: we recommend 10k here, a softer pull-up. A board that came with 1k soldered on runs with it as it is. See the build notes. |
 | DEV Board | 1.0 | BT1 | `BAT-HLD-001-THM`, on the tested boards, is obsolete. `BAT-HLD-001-THM-TR` is its listed continuation, with no stock today and no board built with it yet. |
 | DEV Board | 1.1 | BT1 | `BAT-HLD-001-THM`, on the tested boards, is obsolete. `BAT-HLD-001-THM-TR` is its listed continuation, with no stock today and no board built with it yet. |
 
@@ -47,7 +47,7 @@ How to build each board, where it needs more than its parts list.
 **DEV Board**
 
 **Rev 1.0's limits:**
-- **Pull-ups:** fit 10kΩ for R1–R4, as the parts list says. Rev 1.0 was first drawn with 1kΩ there, and its files have said 10kΩ since 2026-11-04. The boards JLCPCB made, the tested one included, all have 1kΩ there (owner, 2026-12-17), so replace them. With a 1kΩ pull-up, a device that pulls `IRQB` low sinks 5 mA, more than the 3.2 mA that the W65C22's and W65C21's IRQ outputs are rated for.
+- **Pull-ups (optional):** the boards JLCPCB made have 1kΩ at R1–R4, and they run with it: all the DEV's testing was done with the 1kΩ resistors in place (owner, 2026-12-27). We recommend 10kΩ, which the parts list has. 10kΩ is a softer pull-up: a device that pulls `IRQB` low sinks 0.5 mA instead of 5 mA, and the W65C22's and W65C21's IRQ outputs are rated for 3.2 mA.
 
 **Building a Rev 1.0:** nothing to do, as built. Rev 1.1 moves two designators on the silkscreen, and pulls J6's CC pins up to `5V_HOST` through R9 and R10 (56 kΩ), as a USB-C host should; Rev 1.0 pulls them down to GND. A keyboard or controller through a USB-A adapter, or one that simply runs from VBUS, works on Rev 1.0, as tested. A device on a USB-C to USB-C cable that waits for a host's pull-up may stay off. To make a Rev 1.0 match Rev 1.1 (optional, not yet tried): lift the GND end of R9 and of R10 (pad 1, away from J6's CC tracks) off its pad, and wire both lifted ends to `5V_HOST` at J7 pin 1. The [DEV Rev 1.0 Build Guide](Docs/Build%20Guide/Rev%201.0/DEV%20Build%20Guide.pdf) has the pull-up check as change 1 and this optional change as change 2, each with a figure.
 
@@ -136,7 +136,7 @@ Cart files: [digikey.csv](BOM/DEV%20Board/Rev%201.0/digikey.csv), [mouser.csv](B
 | J7 | 1 | USB HOST | Pin header 1×5, 2.54 mm, cut from a strip | [S1011EC-40-ND](https://www.digikey.com/en/products/filter?keywords=S1011EC-40-ND) | [200-TSW14007TS](https://www.mouser.com/ProductDetail/200-TSW14007TS) |  | |
 | J8 | 1 | RJ45_LED | Taoglas TMJDD111B083FC2A1D | [931-TMJDD111B083FC2A1D-ND](https://www.digikey.com/en/products/filter?keywords=931-TMJDD111B083FC2A1D-ND) | [960-TDD111B083FC2A1D](https://www.mouser.com/ProductDetail/960-TDD111B083FC2A1D) |  | |
 | J9 | 1 | ETHERNET | Adam Tech 2PH2-06-UA | [2057-2PH2-06-UA-ND](https://www.digikey.com/en/products/filter?keywords=2057-2PH2-06-UA-ND) | [200-TMM10301TD](https://www.mouser.com/ProductDetail/200-TMM10301TD) |  | |
-| R1–R4 | 4 | 10k | YAGEO RC0805FR-0710KL | [311-10.0KCRCT-ND](https://www.digikey.com/en/products/filter?keywords=311-10.0KCRCT-ND) | [603-RC0805FR-0710KL](https://www.mouser.com/ProductDetail/603-RC0805FR-0710KL) | LCSC [C17414](https://www.lcsc.com/search?q=C17414) | No: 1k is soldered here; replace it |
+| R1–R4 | 4 | 10k | YAGEO RC0805FR-0710KL | [311-10.0KCRCT-ND](https://www.digikey.com/en/products/filter?keywords=311-10.0KCRCT-ND) | [603-RC0805FR-0710KL](https://www.mouser.com/ProductDetail/603-RC0805FR-0710KL) | LCSC [C17414](https://www.lcsc.com/search?q=C17414) | No: 1k is soldered here, and works; 10k is optional |
 | R5–R8 | 4 | 1k | YAGEO RC0805FR-071KL | [311-1.00KCRCT-ND](https://www.digikey.com/en/products/filter?keywords=311-1.00KCRCT-ND) | [603-RC0805FR-071KL](https://www.mouser.com/ProductDetail/603-RC0805FR-071KL) | LCSC [C17513](https://www.lcsc.com/search?q=C17513) | Yes |
 | R9, R10 | 2 | 56k | YAGEO RC0805FR-0756KL | [311-56.0KCRCT-ND](https://www.digikey.com/en/products/filter?keywords=311-56.0KCRCT-ND) | [603-RC0805FR-0756KL](https://www.mouser.com/ProductDetail/603-RC0805FR-0756KL) | LCSC [C169923](https://www.lcsc.com/search?q=C169923) | Yes |
 | R11 | 1 | 150 | YAGEO RC0805FR-07150RL | [311-150CRCT-ND](https://www.digikey.com/en/products/filter?keywords=311-150CRCT-ND) | [603-RC0805FR-07150RL](https://www.mouser.com/ProductDetail/603-RC0805FR-07150RL) | LCSC [C17471](https://www.lcsc.com/search?q=C17471) | Yes |

@@ -67,8 +67,8 @@ Each revision carries one of three labels:
      It needs no work beyond its parts list: the programmed parts, how to fit the Teensy 4.1, the meter check, the
      Backplane and its cards, and the first power-on.
    - **[DEV Rev 1.0 Build Guide](Docs/Build%20Guide/Rev%201.0/DEV%20Build%20Guide.pdf)**: the DEV Board at Rev 1.0,
-     which needs nothing beyond its parts list: a check of its pull-ups, and an optional, untried change to its
-     USB-C port. Then the programmed parts, fitting the Teensy 4.1, the Backplane and its cards, and the first
+     which needs nothing beyond its parts list: both its changes are optional, softer pull-ups and an untried change to
+     its USB-C port. Then the programmed parts, fitting the Teensy 4.1, the Backplane and its cards, and the first
      power-on.
 5. **Program the chips:** the DB Controller firmware in the Teensy 4.1, and the BIOS 1.x on its SD card.
    [Firmware/README.md](Firmware/README.md) has the firmware.
