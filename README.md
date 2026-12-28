@@ -10,7 +10,7 @@ W65C02S core of its own, one clock cycle at a time, and drives a real bus for th
 it, step it one instruction at a time and slow its clock, which makes it the quickest way to find out why a program,
 or a card, isn't working.
 
-**[Website](https://ac6502.org/dev)** · **[Docs](https://docs.ac6502.org/dev)** · **[Build it](#build-it)**
+**[Website](https://ac6502.org/dev)** · **[Docs](https://docs.ac6502.org/dev)** · **[Build it](#build-it)** · **[Buy boards](https://www.tindie.com/products/acwrightdesign/ac6502-dev-development-environment-vehicle-board/)**
 
 ## What's on the board
 
@@ -58,8 +58,10 @@ Each revision carries one of three labels:
 ## Build it
 
 1. **Choose the revision** in the table above.
-2. **Get the boards.** Order them from JLCPCB with the files in [Production/](Production/README.md).
-   The Backplane and its cards are in [AC6502-COB](https://github.com/AC6502/AC6502-COB).
+2. **Get the boards.** Buy the [DEV Board](https://www.tindie.com/products/acwrightdesign/ac6502-dev-development-environment-vehicle-board/)
+   on Tindie, or order it from JLCPCB with the files in [Production/](Production/README.md). The Backplane and its
+   cards are in [AC6502-COB](https://github.com/AC6502/AC6502-COB), and
+   [on Tindie](https://www.tindie.com/products/acwrightdesign/ac6502-cob-computer-on-a-backplane-boards/) too.
 3. **Get the parts.** [BOM.md](BOM.md) lists every part of every revision, with supplier numbers, carts to upload to
    Digi-Key and Mouser, known issues and build notes.
 4. **Build it** with the guide for your revision, made for printing:
