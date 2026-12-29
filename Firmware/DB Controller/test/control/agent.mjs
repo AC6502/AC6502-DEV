@@ -5,7 +5,7 @@
 //
 // With --net, every command goes over the network instead (DevNet), as a POST.
 //
-// Reads BIOS 1.8 and Wizards Lab from AC6502-EMULATOR (EMULATOR, as test/devsim).
+// Reads BIOS 1.9 and Wizards Lab from AC6502-EMULATOR (EMULATOR, as test/devsim).
 import { spawn, execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, copyFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -64,7 +64,7 @@ try {
 
   let a = await ask('info')
   check(a.ok && a.firmware === 'DB Controller' && a.rom === 'BIOS.bin' && a.running && a.sd && a.heap > 0, `info: ${JSON.stringify(a)}`)
-  await sleep(1500)   // BIOS 1.8 to its prompt
+  await sleep(1500)   // BIOS 1.9 to its prompt
   a = await ask('registers')
   check(a.ok && a.registers.cycles > 1000000, `registers: ${JSON.stringify(a)}`)
   a = await ask('log 5')

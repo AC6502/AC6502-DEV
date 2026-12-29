@@ -17,8 +17,8 @@
 //       the same with no keys at 1 MHz
 //   4.  selftest, and the board's guard
 //
-// It needs BIOS 1.8 on the SD card, and cc65 and AC6502-FORGE on the Mac.
-// --devsim needs AC6502-EMULATOR too, for BIOS 1.8 (--emulator DIR).
+// It needs BIOS 1.9 on the SD card, and cc65 and AC6502-FORGE on the Mac.
+// --devsim needs AC6502-EMULATOR too, for BIOS 1.9 (--emulator DIR).
 import { execFileSync, spawn } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -51,7 +51,7 @@ const work = mkdtempSync(join(tmpdir(), 'dev-keyboard-'))
 let devsim = null
 if (DEVSIM) {
   const bios = join(resolve(option('--emulator', process.env.EMULATOR ?? join(repo, '../AC6502-EMULATOR'))), 'src/renderer/public/roms/BIOS.bin')
-  if (!existsSync(bios)) { console.error(`${bios} isn't there: --devsim needs BIOS 1.8. Give --emulator DIR.`); process.exit(1) }
+  if (!existsSync(bios)) { console.error(`${bios} isn't there: --devsim needs BIOS 1.9. Give --emulator DIR.`); process.exit(1) }
   execFileSync(join(firmware, 'devsim/build.sh'))
   const sd = join(work, 'sd'), ports = join(work, 'ports')
   for (const f of ['ROMs', 'Carts', 'Programs']) mkdirSync(join(sd, f), { recursive: true })

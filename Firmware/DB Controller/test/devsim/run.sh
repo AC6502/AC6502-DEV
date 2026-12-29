@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# devsim boots the released BIOS 1.8 and does what a builder would: the
+# devsim boots the released BIOS 1.9 and does what a builder would: the
 # emulator's two TMS9918A goldens replayed (the BIOS to its prompt, and a flat
 # cart), a file saved and loaded on the Storage Card and again after a
 # power-off, a program run, a banked cart through all its banks, all 512 KB of
@@ -12,7 +12,7 @@
 # core doesn't, so its frames fall on other cycles.
 #
 # Reads, from beside this repository unless set:
-#   EMULATOR  AC6502-EMULATOR: BIOS 1.8, Wizards Lab and the goldens
+#   EMULATOR  AC6502-EMULATOR: BIOS 1.9, Wizards Lab and the goldens
 #   ASM       AC6502-ASM: BankedDemo's source
 # and needs cc65 (ca65, ld65) and python3.
 set -euo pipefail
@@ -27,14 +27,14 @@ EMULATOR="$(cd "${EMULATOR:-../../../../../AC6502-EMULATOR}" && pwd)"
 ASM="$(cd "${ASM:-../../../../../AC6502-ASM}" && pwd)"
 GOLDENS="$EMULATOR/src/tests/goldens/tms9918a"
 BIOS="$EMULATOR/src/renderer/public/roms/BIOS.bin"
-BIOS_1_8=03dc44223ffc1138faeb57e9df5c531a9dffb1ae   # shasum of AC6502-BIOS's v1.8 BIOS.bin
+BIOS_1_9=3c358247127b1c8b4e2976f291e4814b8faa6f92   # shasum of AC6502-BIOS's v1.9 BIOS.bin
 
 if [[ ! -f "$GOLDENS/bios/ok.vram.bin" || ! -f "$ASM/BankedDemo/BankedDemo.asm" ]]; then
   echo "AC6502-EMULATOR or AC6502-ASM is not where it was looked for, so devsim was NOT tested. Set EMULATOR and ASM."
   exit 1
 fi
-if [[ "$(shasum "$BIOS" | cut -d' ' -f1)" != "$BIOS_1_8" ]]; then
-  echo "$BIOS is not BIOS 1.8."
+if [[ "$(shasum "$BIOS" | cut -d' ' -f1)" != "$BIOS_1_9" ]]; then
+  echo "$BIOS is not BIOS 1.9."
   exit 1
 fi
 

@@ -1,5 +1,5 @@
 // The network's stability check, before the board: devsim serving
-// in real time, as the board would, with BIOS 1.8 running.
+// in real time, as the board would, with BIOS 1.9 running.
 //
 //   - COMMANDS commands (100,000 unless given) from four clients at once, each
 //     answer checked: a read of the ROM must give the ROM file's own bytes, so
@@ -17,7 +17,7 @@
 //
 //   node stability.mjs [COMMANDS] [--browsers N]
 //
-// Reads BIOS 1.8 from AC6502-EMULATOR (EMULATOR, as test/devsim).
+// Reads BIOS 1.9 from AC6502-EMULATOR (EMULATOR, as test/devsim).
 import { spawn, execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, copyFileSync } from 'node:fs'
 import { connect } from 'node:net'
@@ -201,7 +201,7 @@ const browserWorker = async () => {
 let startMemory, startDescriptors, startInfo
 const started = Date.now()
 try {
-  await sleep(1500)   // BIOS 1.8 to its prompt
+  await sleep(1500)   // BIOS 1.9 to its prompt
   await ace.hasMirror()   // asked once, slowly: not part of what is measured
   // A thousand commands first, so the memory measured is the working set.
   const warm = TOTAL

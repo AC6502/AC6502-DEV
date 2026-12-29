@@ -8,7 +8,7 @@
 // DEV isn't answering and comes back when the network does. Any script error
 // or console error fails it. A screenshot is left in build/page.png.
 //
-// Reads BIOS 1.8 and Wizards Lab from AC6502-EMULATOR (EMULATOR, as test/devsim).
+// Reads BIOS 1.9 and Wizards Lab from AC6502-EMULATOR (EMULATOR, as test/devsim).
 // Needs Google Chrome (CHROME names another).
 import { spawn, execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, copyFileSync } from 'node:fs'
@@ -61,7 +61,7 @@ const { cdp, js, until, text, click, problems, statuses } = tab
 const message = () => text('message')
 
 try {
-  await sleep(1500)   // BIOS 1.8 to its prompt
+  await sleep(1500)   // BIOS 1.9 to its prompt
   await cdp('Page.navigate', { url })
   check(await until(`document.getElementById('state').textContent === 'Running'`), 'the page never showed Running')
   check(await until(`document.querySelectorAll('#files .file:not(.empty)').length === 1`), 'the ROM list')

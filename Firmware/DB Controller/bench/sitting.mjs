@@ -26,7 +26,7 @@
 // given; 6502.local for sitting 3); --banked-cart FILE
 // a banked cart to send (BankedDemo-512K is built from AC6502-ASM when it's
 // there); --output-board: the video and the sound chip are on one board (the
-// VCS Output Board), fitted at the video step; --emulator DIR AC6502-EMULATOR (for BIOS 1.8 and Wizards Lab with
+// VCS Output Board), fitted at the video step; --emulator DIR AC6502-EMULATOR (for BIOS 1.9 and Wizards Lab with
 // --devsim, and the ROM file the checks compare against).
 //
 // --from STEP and --to STEP run only the steps from one to the other (1.5, say),
@@ -160,7 +160,7 @@ async function stopDevsim() {
 
 if (DEVSIM) {
   if (!existsSync(biosFile)) {
-    console.error(`AC6502-EMULATOR isn't at ${emulator}: --devsim needs its BIOS 1.8 and Wizards Lab. Give --emulator DIR.`)
+    console.error(`AC6502-EMULATOR isn't at ${emulator}: --devsim needs its BIOS 1.9 and Wizards Lab. Give --emulator DIR.`)
     process.exit(1)
   }
   execFileSync(join(firmware, 'devsim/build.sh'))
@@ -1142,7 +1142,7 @@ async function sitting2() {
 
 // Sitting 3 is the bench test of the whole machine, cut down by the owner (2026-12-08) to what
 // sittings 1 and 2 hadn't shown: the release build, the DEV Board with the VCS
-// Output Board on J5 (or a Backplane with a VGA and a Sound Card), BIOS 1.8.
+// Output Board on J5 (or a Backplane with a VGA and a Sound Card), BIOS 1.9.
 // The person at the bench is needed for the keyboard and joystick, a look and a
 // listen at two carts, and one power-off; the rest runs alone.
 

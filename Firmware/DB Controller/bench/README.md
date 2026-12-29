@@ -59,10 +59,10 @@ go out, at 1 MHz, 500, 200 and 100 kHz. `keystats` gives the time the keyboard t
 ## What to have out
 
 - The DEV Board, with its Teensy 4.1 (PSRAM fitted), the SD card and the coin cell. The SD card is FAT32, with
-  BIOS 1.8 as `ROMs/BIOS.bin` and the folders `Carts`, `Programs` and `Snapshots`
+  BIOS 1.9 as `ROMs/BIOS.bin` and the folders `Carts`, `Programs` and `Snapshots`
 - A USB cable from the Teensy to this Mac: the board's power, and its three serial ports
 - A COB Backplane, beside the DEV Board on the plate
-- The GPIO Card, a VGA Card, a Sound Card (an amplified speaker on its `AUDIO` jack; it has no amplifier) and the COB Memory Card, with BIOS 1.8 on its EEPROM
+- The GPIO Card, a VGA Card, a Sound Card (an amplified speaker on its `AUDIO` jack; it has no amplifier) and the COB Memory Card, with BIOS 1.9 on its EEPROM
 - A VGA monitor for the VGA Card
 - A USB keyboard and a joystick for the DEV's USB host port
 - The scope (DS1054Z), with its probes; a wire to pull RDY low

@@ -151,7 +151,7 @@ checked against it.
 **The core build** ([`core/`](core/core.h)) is the first rung of the bring-up ladder: only the 6502 core, its RAM and
 ROM, the batches that run it against PHI2, and an agent on the Teensy's one USB serial port. No SD card, PSRAM,
 stand-in cards, cart, USB host, network or menu; each later rung adds one back. It carries its own memory images
-in flash (Klaus Dormann's functional and 65C02 tests, run over and over, and BIOS 1.8), and a guard
+in flash (Klaus Dormann's functional and 65C02 tests, run over and over, and BIOS 1.9), and a guard
 ([`core/guard.h`](core/guard.h)): the i.MX RT's watchdog resets the chip if `loop()` stops for 2 s, after a warning
 at 0.5 s that records where the CPU was, and after such a reset the board starts in safe mode (USB and the agent
 only, the bus idle, `RESB` low), where uploads work. [`bench/core.mjs`](bench/core.mjs) builds it, uploads it with
@@ -289,7 +289,7 @@ test/run.sh quick    # only what needs nothing from another repository
 test/run.sh sittings # the three bench sittings' scripts against devsim, about half an hour
 ```
 
-The full run reads AC6502-EMULATOR (its CPU test suites, BIOS 1.8, a cart, its goldens and, with its `node_modules`, its keyboard) and AC6502-ASM
+The full run reads AC6502-EMULATOR (its CPU test suites, BIOS 1.9, a cart, its goldens and, with its `node_modules`, its keyboard) and AC6502-ASM
 (BankedDemo's source), expected beside this repository, and needs cc65 and python3. Each folder's `run.sh` names what
 it reads and how to point it elsewhere.
 
@@ -303,7 +303,7 @@ it reads and how to point it elsewhere.
 | `test/control/` | the commands, the settings file, uploads (good, short, out of order, the wrong CRC, the wrong place), the XMODEM receiver, the menu's keys and every agent command; then, in the full run, every agent command again against `devsim --serve` through the bench tools' own client, BASIC typed on the console, and an upload through the menu by XMODEM |
 | `test/net/` | the network's request parser, with good requests, every refusal, every request cut off at every byte, and 600,000 random and mangled ones, under the address and undefined-behavior sanitizers; then the server through real sockets with the computer running behind it: every command, every refusal, requests too slow, silent, dripped a byte at a time, cut off, reset, two in one, answers not read, several clients at once, the network turned off and on from each port, a late address, and no connection left open. Then each rule is broken on purpose, 18 ways, and each must be caught. The page is sent whole from its built-in copy, across many passes, a browser's copy is answered 304, and a browser that stops reading is dropped. `run.sh full` runs every agent command over the network against `devsim`, and the page in headless Chrome (`page.mjs`): every control, checked against what the agent port then says; an upload byte for byte; only grays and Bebas Neue; a reload answered 304; the network turned off from the page and back. `run.sh stability` is the stability check before the board: 100,000 commands from four clients, each answer checked, with clients misbehaving meanwhile and the page open in two browsers, the agent port and BASIC answering throughout, the clock at 1 MHz, and devsim's memory and open files the same at the end |
 | `test/video/` | `devsim`'s TMS9918A against AC6502-EMULATOR's goldens, every pixel, and its sprites against the emulator's model in 40 random scenes |
-| `test/devsim/` | `devsim` on the released BIOS 1.8: the emulator's TMS9918A goldens replayed, every byte of video memory the same at every checkpoint (the BIOS to its prompt, typing and scrolling, and the Wizards Lab cart playing itself); a file saved and loaded on the Storage Card, and again after a power-off; a program run; BankedDemo-512K through all eight banks; all 512 KB of the RAM Card; and the USB keyboard. All of it three times: with the cards called directly, through the pins and the model of the board, and through the pins made late |
+| `test/devsim/` | `devsim` on the released BIOS 1.9: the emulator's TMS9918A goldens replayed, every byte of video memory the same at every checkpoint (the BIOS to its prompt, typing and scrolling, and the Wizards Lab cart playing itself); a file saved and loaded on the Storage Card, and again after a power-off; a program run; BankedDemo-512K through all eight banks; all 512 KB of the RAM Card; and the USB keyboard. All of it three times: with the cards called directly, through the pins and the model of the board, and through the pins made late |
 
 ## Licence
 

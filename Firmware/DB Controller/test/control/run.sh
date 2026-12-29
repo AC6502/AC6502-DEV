@@ -4,7 +4,7 @@
 # devsim serving its ports, through devctl's own client (agent.mjs).
 #
 #   ./run.sh         the unit tests (needs nothing from another repository)
-#   ./run.sh full    and agent.mjs, which reads BIOS 1.8 from AC6502-EMULATOR
+#   ./run.sh full    and agent.mjs, which reads BIOS 1.9 from AC6502-EMULATOR
 #                    (EMULATOR, as test/devsim) and needs Node 22
 set -euo pipefail
 

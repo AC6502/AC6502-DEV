@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // core.mjs: the core build (core/core.h) at the bench, with nobody's hand on the board.
 //
-//   node bench/core.mjs images             BIOS 1.8 and Klaus Dormann's tests into bench/build/core/
+//   node bench/core.mjs images             BIOS 1.9 and Klaus Dormann's tests into bench/build/core/
 //   node bench/core.mjs flash [--env E]    images, build, upload; recovers a hung board by itself
 //                                          (E: devboard_core, the default, or any of core/core.h's rungs:
 //                                          devboard_core_sd, _cards, _usbhost, _net; or the release itself,
@@ -75,14 +75,14 @@ function images() {
     if (!existsSync(from)) throw new Error(`${from} is missing: AC6502-EMULATOR's npm run fetch:conformance fetches it (or set CPU_SUITES)`)
     copyFileSync(from, join(IMAGES, f))
   }
-  // BIOS 1.8: AC6502-BIOS's v1.x branch, built in a scratch folder (the repository's own checkout is left alone).
+  // BIOS 1.9: AC6502-BIOS's v1.x branch, built in a scratch folder (the repository's own checkout is left alone).
   const work = join(project, 'bench/build/core/bios-1.x')
   rmSync(work, { recursive: true, force: true })
   mkdirSync(work, { recursive: true })
   execFileSync('sh', ['-c', `git -C "${BIOS_REPO}" archive origin/v1.x | tar -x -C "${work}" && make -C "${work}" build`], { stdio: 'pipe' })
-  copyFileSync(join(work, 'BIOS.bin'), join(IMAGES, 'bios-1.8.bin'))
+  copyFileSync(join(work, 'BIOS.bin'), join(IMAGES, 'bios-1.9.bin'))
   rmSync(work, { recursive: true, force: true })
-  say(`images in ${IMAGES}: Klaus's functional and extended-opcode tests, BIOS 1.8`)
+  say(`images in ${IMAGES}: Klaus's functional and extended-opcode tests, BIOS 1.9`)
 }
 
 // --- Finding the Teensy ---
@@ -253,7 +253,7 @@ async function uploadOnce(hex, limitMs) {
 
 async function flash() {
   const needsImages = ENV.startsWith('devboard_core')   // only the core builds carry the images
-  if (needsImages && !['6502_functional_test.bin', '65C02_extended_opcodes_test.bin', 'bios-1.8.bin'].every((f) => existsSync(join(IMAGES, f)))) images()
+  if (needsImages && !['6502_functional_test.bin', '65C02_extended_opcodes_test.bin', 'bios-1.9.bin'].every((f) => existsSync(join(IMAGES, f)))) images()
   say('building')
   execFileSync(PIO, ['run', '-e', ENV], { cwd: project, stdio: 'pipe', maxBuffer: 64 << 20 })
   await upload()

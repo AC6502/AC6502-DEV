@@ -14,7 +14,7 @@
  *   klaus  Klaus Dormann's functional test, then his 65C02 extended-opcode test,
  *          over and over, each from a fresh copy: 97 and 67 s at 1 MHz. A trap
  *          at either's success address is a pass, any other trap a failure.
- *   bios   BIOS 1.8 in ROM, RAM cleared: the real boot, its I/O on the bus. In the
+ *   bios   BIOS 1.9 in ROM, RAM cleared: the real boot, its I/O on the bus. In the
  *          SD rung, from the card's /ROMs/BIOS.bin when it is there.
  *   idle   nothing: PHI2 stopped, the bus idle.
  *
@@ -117,7 +117,7 @@ void coreSetFrequency(uint32_t hertz);
 uint32_t coreFrequency();
 const char *coreRomSource();     // "flash", or "sd" (the SD rung's BIOS from the card)
 uint32_t coreRomCrc();           // CRC-32 of the ROM as loaded
-bool coreRomIsBuiltInBios();     // the ROM is byte for byte the BIOS 1.8 in flash
+bool coreRomIsBuiltInBios();     // the ROM is byte for byte the BIOS 1.9 in flash
 // The SD rung's control: the card left alone (not asked, the BIOS from flash), the same build.
 void coreSdPolling(bool on);
 bool coreSdPolling();
