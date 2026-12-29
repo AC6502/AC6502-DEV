@@ -7,6 +7,15 @@ one-line pointer under *Sessions on other machines*. How the folders are laid ou
 
 ---
 
+## 2026-12-29 · The DB Controller's BIOS to 1.9 before its release
+
+- **Machine:** no machine: the DEV Board's SD card, DBCONTROL, in the Mac.
+- **Program:** `ROMs/BIOS.bin` on the card replaced, then the card unmounted, remounted and the file hashed.
+- **Result:** BIOS 1.8 (SHA-256 `0343d53e…`) → BIOS 1.9 before its release, SHA-256 `0c33cdbf…` after the
+  remount. It is the image the KIM Board passed the suite with the same day.
+- **Log:** none.
+- **Conclusion:** the card is ready for the DEV. It hasn't been started from it yet.
+
 ## 2026-12-14 · DB Controller 1.0.1: the keyboard, and bytes taken late at slow clocks
 <!-- bench session: logs/2026-12-14-dbc-keyboard/ -->
 
