@@ -98,6 +98,9 @@ struct Rig {
     const uint32_t t = now();
     while (hal_mac_net_open() && now() - t < 1000) step();
     CHECK(hal_mac_net_open() == 0, "%d connections left open", hal_mac_net_open());
+    // Then closed here: the Mac's four connections outlast a Rig, so each one left
+    // open would be one fewer for the next test, until none could connect at all.
+    for (int c = 0; c < HAL_NET_CONNECTIONS; c++) hal_net_close(c);
     hal_net_unlisten();
     delete fw; delete runner; delete m;
   }
