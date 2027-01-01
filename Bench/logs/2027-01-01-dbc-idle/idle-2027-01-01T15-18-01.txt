@@ -1,0 +1,4 @@
+DB Controller 1.0.1, the 1.0.1 release
+run 1: the 65C22 counted quiet 84, far 85 to 95, near 85, read 84
+run 2: the 65C22 counted quiet 84, far 68 to 94, near 85, read 84
+The counts differ.

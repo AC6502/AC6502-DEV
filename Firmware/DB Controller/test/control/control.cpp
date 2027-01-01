@@ -473,6 +473,36 @@ static void testAgent() {
   CHECK(has(rig.agent(std::string(1200, 'x')), "too long"), "a long line");
 }
 
+// A line whose end never comes (seen twice at the bench, 2026-12-14): refused
+// after AGENT_LINE_MS, so the next command isn't taken as more of it.
+static void testLostLineEnd() {
+  freshCard();
+  Rig rig;
+  const auto wait = [&](uint32_t ms) { const uint32_t t = hal_millis(); while (hal_millis() - t < ms) rig.pump(10); };
+  rig.fw->agent.lineMs = 100;
+  portOut[HAL_PORT_AGENT].clear();
+  portIn[HAL_PORT_AGENT] = "info";
+  wait(30);
+  CHECK(portOut[HAL_PORT_AGENT].empty(), "a line still coming was answered: %s", portOut[HAL_PORT_AGENT].c_str());
+  portIn[HAL_PORT_AGENT] = "\n";   // its end late, but in time
+  wait(10);
+  CHECK(has(portOut[HAL_PORT_AGENT], "\"firmware\""), "a line in two parts: %s", portOut[HAL_PORT_AGENT].c_str());
+
+  portOut[HAL_PORT_AGENT].clear();
+  wait(150);
+  CHECK(portOut[HAL_PORT_AGENT].empty(), "an idle port said: %s", portOut[HAL_PORT_AGENT].c_str());
+  portIn[HAL_PORT_AGENT] = "registers";
+  wait(150);
+  CHECK(has(portOut[HAL_PORT_AGENT], "{\"ok\":false,\"error\":\"bad\",\"message\":\"The line never ended.\"}\n"),
+        "a line that never ended: %s", portOut[HAL_PORT_AGENT].c_str());
+  CHECK(has(rig.agent("info"), "{\"ok\":true,\"firmware\""), "the command after it: %s", portOut[HAL_PORT_AGENT].c_str());
+  // The same for a line already too long.
+  portOut[HAL_PORT_AGENT].clear();
+  portIn[HAL_PORT_AGENT] = std::string(AGENT_LINE_MAX + 5, 'x');
+  wait(150);
+  CHECK(has(rig.agent("info"), "{\"ok\":true,\"firmware\""), "the command after a long line with no end");
+}
+
 int main() {
   testSettings();
   testCommands();
@@ -480,6 +510,7 @@ int main() {
   testXmodem();
   testMenu();
   testAgent();
+  testLostLineEnd();
   printf("control: %ld checks, %ld failures\n", checks, failures);
   return failures ? 1 : 0;
 }

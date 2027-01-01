@@ -39,7 +39,7 @@ static inline uint32_t busAddrBy(uint32_t period) { return period / 2 - BUS_PUT_
 // A read's byte, then RDY, are taken from this long before PHI2 falls. IRQB
 // and NMIB are read earlier, while the cycle waits for this.
 static inline uint32_t busLatchAt(uint32_t period) { return period - 50u; }
-// After an external cycle the bus goes idle (address $FFFF, RWB high) no sooner
+// After an external cycle the bus goes idle (BusPins::putIdle, RWB high) no sooner
 // than ADDR_AT after PHI2 falls, and its pin writes must start this long before
 // PHI2 rises again, so no card sees the access twice.
 #define BUS_IDLE_SETUP (BUS_PUT_MAX + BUS_SETUP)

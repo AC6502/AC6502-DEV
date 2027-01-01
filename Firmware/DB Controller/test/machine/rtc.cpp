@@ -117,6 +117,17 @@ int main() {
   CHECK(rtc->read(0x13) == 0x77, "a jump keeps the RAM");
   CHECK(rtc->read(0x0F) == 0x80, "a jump keeps the control registers");
 
+  // The century register holds six bits: 7 and 6 read back 0, whatever is
+  // written (measured on an ACE with an RTC Adapter 1.1, 2026-12-29).
+  rtc->write(0x0F, 0x00);
+  for (int v = 0; v < 256; v++) {
+    rtc->write(0x07, (uint8_t)v);
+    CHECK(rtc->read(0x07) == (v & 0x3F), "the century register written %02X reads %02X, not %02X", v, rtc->read(0x07), v & 0x3F);
+  }
+  rtc->write(0x07, bcd(20));
+  rtc->write(0x0F, 0x80);
+  pass();
+
   // A BIOS start, three times, as BIOS 1.8's ProbeRTC does at every reset:
   // TE off, the month register written with E32K set and EOSC clear (the
   // oscillator running), TE on, which commits the user registers. They hold
@@ -125,7 +136,7 @@ int main() {
   for (int start = 0; start < 3; start++) {
     hal_mac_advance_clock(30);
     pass();
-    const uint32_t before = hal_clock_get();
+    const uint32_t before = hal_clock_get(), sets = hal_mac_clock_sets();
     m->reset();
     rtc->write(0x0F, (uint8_t)(rtc->read(0x0F) & ~0x80));
     rtc->write(0x05, (uint8_t)((rtc->read(0x05) & 0x1F) | 0x40));
@@ -133,6 +144,9 @@ int main() {
     pass();
     pass();
     CHECK(hal_clock_get() == before, "BIOS start %d: the chip went from %u to %u", start + 1, before, hal_clock_get());
+    // Writing the Teensy's clock holds the bus batches off for 68 to 90 us, so a
+    // time the chip has already isn't written.
+    CHECK(hal_mac_clock_sets() == sets, "BIOS start %d: the time the chip had was written to it again", start + 1);
     hal_mac_advance_clock(5);
     pass();
     CHECK(rtc->read(0x00) == bcd((uint8_t)((before + 5) % 60)), "BIOS start %d: the card counts on: %02X, not %02X", start + 1,

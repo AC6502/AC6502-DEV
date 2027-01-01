@@ -7,7 +7,7 @@
  * period, B, counted from power-on: periods = cycles run + cycles moved.
  *
  * AN INTERNAL CYCLE takes no real time and touches no pin: the bus stays idle
- * (address $FFFF, RWB high). Only a change of RESB waits for its period.
+ * (BusPins::putIdle, RWB high). Only a change of RESB waits for its period.
  *
  * AN EXTERNAL CYCLE waits for its own period, B:
  *   - its address, RWB, SYNC and a write's byte go out at BUS_ADDR_AT after

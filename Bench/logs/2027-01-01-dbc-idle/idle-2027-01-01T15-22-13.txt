@@ -1,0 +1,4 @@
+DB Controller 1.0.2, B: 1.0.2, one address line to park
+run 1: the 65C22 counted quiet 83, far 84, near 84 to 85, read 83
+run 2: the 65C22 counted quiet 83, far 84, near 85, read 83
+The counts differ.

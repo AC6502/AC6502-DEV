@@ -27,7 +27,8 @@ class BusPins {
     // An access: the address, RWB, SYNC and RESB from ctrl (the W65C02_ bits),
     // and on a write the byte. Call while PHI2 is low.
     void putAccess(uint16_t address, uint8_t ctrl, uint8_t data);
-    // The idle bus: address $FFFF, RWB high, SYNC low. RESB as it was.
+    // The idle bus: the last access's address with A14 and A15 high ($C000 to
+    // $FFFF, where no card has an IO window), RWB high, SYNC low. RESB as it was.
     void putIdle();
     // RESB alone.
     void putResb(bool high);
@@ -51,6 +52,7 @@ class BusPins {
 
     void put(uint16_t address, bool read, bool sync, uint8_t data, bool resb);
     void dataPinsIn();
+    template <uint8_t PORT> void idlePort();
 };
 
 #endif

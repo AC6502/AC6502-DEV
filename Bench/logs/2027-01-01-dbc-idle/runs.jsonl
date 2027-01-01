@@ -1,0 +1,15 @@
+{"name":"idle","label":"","started":"2027-01-01T15:18:01.701Z","finished":"2027-01-01T15:18:09.460Z","result":"fail","files":["idle-2027-01-01T15-18-01.txt","idle-2027-01-01T15-18-01.json"]}
+{"name":"idle","label":"","started":"2027-01-01T15:21:53.598Z","finished":"2027-01-01T15:22:01.353Z","result":"fail","files":["idle-2027-01-01T15-21-53.txt","idle-2027-01-01T15-21-53.json"]}
+{"name":"idle","label":"","started":"2027-01-01T15:22:13.730Z","finished":"2027-01-01T15:22:21.498Z","result":"fail","files":["idle-2027-01-01T15-22-13.txt","idle-2027-01-01T15-22-13.json"]}
+{"name":"idle","label":"","started":"2027-01-01T15:22:33.858Z","finished":"2027-01-01T15:22:41.622Z","result":"fail","files":["idle-2027-01-01T15-22-33.txt","idle-2027-01-01T15-22-33.json"]}
+{"name":"sitting1","label":"1.5","started":"2027-01-01T15:23:11.038Z","finished":"2027-01-01T15:23:29.062Z","result":"clean","files":["sitting1-2027-01-01T15-23-11-1_5.txt","sitting1-2027-01-01T15-23-11-1_5.json"]}
+{"name":"sitting1","label":"1.5","started":"2027-01-01T15:23:38.229Z","finished":"2027-01-01T15:23:56.163Z","result":"clean","files":["sitting1-2027-01-01T15-23-38-1_5.txt","sitting1-2027-01-01T15-23-38-1_5.json"]}
+{"name":"sitting1","label":"1.5","started":"2027-01-01T15:24:08.506Z","finished":"2027-01-01T15:24:26.429Z","result":"fail","files":["sitting1-2027-01-01T15-24-08-1_5.txt","sitting1-2027-01-01T15-24-08-1_5.json"]}
+{"name":"sitting1","label":"1.5","started":"2027-01-01T15:24:38.796Z","finished":"2027-01-01T15:24:56.708Z","result":"clean","files":["sitting1-2027-01-01T15-24-38-1_5.txt","sitting1-2027-01-01T15-24-38-1_5.json"]}
+{"name":"idle","label":"","started":"2027-01-01T15:28:53.432Z","finished":"2027-01-01T15:29:01.257Z","result":"fail","files":["idle-2027-01-01T15-28-53.txt","idle-2027-01-01T15-28-53.json"]}
+{"name":"sitting1","label":"1.5","started":"2027-01-01T15:29:01.364Z","finished":"2027-01-01T15:29:24.405Z","result":"clean","files":["sitting1-2027-01-01T15-29-01-1_5.txt","sitting1-2027-01-01T15-29-01-1_5.json"]}
+{"name":"sitting1","label":"1.5","started":"2027-01-01T15:29:24.521Z","finished":"2027-01-01T15:29:42.560Z","result":"clean","files":["sitting1-2027-01-01T15-29-24-1_5.txt","sitting1-2027-01-01T15-29-24-1_5.json"]}
+{"name":"idle","label":"","started":"2027-01-01T15:30:22.460Z","finished":"2027-01-01T15:30:31.843Z","result":"fail","files":["idle-2027-01-01T15-30-22.txt","idle-2027-01-01T15-30-22.json"]}
+{"name":"sitting1","label":"1.5","started":"2027-01-01T15:51:30.079Z","finished":"2027-01-01T15:51:47.988Z","result":"clean","files":["sitting1-2027-01-01T15-51-30-1_5.txt","sitting1-2027-01-01T15-51-30-1_5.json"]}
+{"name":"sitting1","label":"1.5","started":"2027-01-01T15:51:48.100Z","finished":"2027-01-01T15:52:06.018Z","result":"clean","files":["sitting1-2027-01-01T15-51-48-1_5.txt","sitting1-2027-01-01T15-51-48-1_5.json"]}
+{"name":"idle","label":"","started":"2027-01-01T15:52:06.115Z","finished":"2027-01-01T15:52:13.861Z","result":"clean","files":["idle-2027-01-01T15-52-06.txt","idle-2027-01-01T15-52-06.json"]}

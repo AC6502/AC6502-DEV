@@ -53,6 +53,8 @@ void hal_mac_set_sd(const char *folder) {
 void hal_mac_set_psram(uint32_t bytes) { psram_bytes = bytes; }
 void hal_mac_fix_clock(uint32_t unix_seconds) { clock_fixed = unix_seconds; clock_offset = 0; }
 void hal_mac_advance_clock(uint32_t seconds) { clock_offset += seconds; }
+static uint32_t clock_sets = 0;
+uint32_t hal_mac_clock_sets(void) { return clock_sets; }
 
 /* The Mac's path for a path on the card, or NULL if it would not fit. */
 static const char *host_path(const char *path, char *out, size_t size) {
@@ -229,6 +231,7 @@ uint32_t hal_clock_get(void) {
 void hal_clock_set(uint32_t unix_seconds) {
   int64_t now = clock_fixed ? (int64_t)clock_fixed : (int64_t)time(NULL);
   clock_offset = (int64_t)unix_seconds - now;
+  clock_sets++;
 }
 
 uint32_t hal_psram_size(void) { return psram_bytes; }

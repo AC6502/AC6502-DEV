@@ -242,7 +242,9 @@ void Machine::service() {
 
   uint32_t sequence, seconds;
   if (rtc.clockSetPending(sequence, seconds)) {
-    hal_clock_set(seconds);
+    // Each BIOS start writes the time back as it stands. Writing the Teensy's
+    // clock holds the bus batches off for 68 to 90 us, so only a new time is.
+    if (seconds != hal_clock_get()) hal_clock_set(seconds);
     rtc.clockSetDone(sequence);
   }
   rtc.setClockSeconds(hal_clock_get());

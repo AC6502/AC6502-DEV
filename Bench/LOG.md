@@ -7,6 +7,22 @@ one-line pointer under *Sessions on other machines*. How the folders are laid ou
 
 ---
 
+## 2027-01-01 · DB Controller 1.0.2 before its release: the 65C22's extra counts on the Backplane, and the moved cycles
+<!-- bench session: logs/2027-01-01-dbc-idle/ -->
+
+- **Machine:** DEV: the DEV Board Rev 1.0, its own Teensy 4.1, one 8 MB PSRAM chip on the larger (second) footprint; the SD card DBCONTROL; nothing in J4; the Backplane Rev 1.0 (AC6502-COB), on its ribbon from the DEV Board's J5; the GPIO Card Rev 1.0 (AC6502-COB), on the Backplane, the only card, at IO 6; then in the DEV Board's J4 with the ribbon off J5, for the last three runs
+- **Parts:** Nothing at IO 8. No scope probes
+- **Supply:** the Teensy's USB from the Mac
+- **Jumpers and switches:** not checked this session
+- **Clock:** 1 MHz
+- **ROM:** BIOS 1.9 from the SD card's ROMs/BIOS.bin
+- **Program:** `idle`, `sitting1`
+- **Result**, run by run in order:
+  - `idle` ×7: fail, fail, fail, fail, fail, fail, clean
+  - `sitting1` ×8: clean (1.5), clean (1.5), fail (1.5), clean (1.5), clean (1.5), clean (1.5), clean (1.5), clean (1.5)
+- **Log:** [`logs/2027-01-01-dbc-idle/`](logs/2027-01-01-dbc-idle/)
+- **Conclusion:** Parking the bus beside the last access, and not at $FFFF, ends the 65C22's extra counts in dev-via: 0 pairs of 256 in every run, on the Backplane and in J4, and 256 of 256 with $FFFF put back (AC6502-DEV issue #2). A stricter test still gains one or two counts in 20 writes on the Backplane, and none in J4. A BIOS start has no late batches now, and its 144,100 moved cycles are the BIOS polling the 65C22 on the bus (issue #4). The century register keeps six bits (issue #6). Left on the board: the 1.0.2 release. NOTES.md has the runs.
+
 ## 2026-12-29 · The DB Controller's BIOS to 1.9 before its release
 
 - **Machine:** no machine: the DEV Board's SD card, DBCONTROL, in the Mac.

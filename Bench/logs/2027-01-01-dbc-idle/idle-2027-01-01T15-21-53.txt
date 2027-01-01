@@ -1,0 +1,4 @@
+DB Controller 1.0.2, A: 1.0.2's code, parked at $FFFF
+run 1: the 65C22 counted quiet 84, far 87 to 95, near 85, read 84
+run 2: the 65C22 counted quiet 84, far 86 to 95, near 85, read 83 to 84
+The counts differ.

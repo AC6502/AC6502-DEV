@@ -38,7 +38,7 @@
  *             floating, or the first cycle runs with RESB high
  *   FLOAT     PHI2 runs with a bus line floating
  *   IDLE      a period no cycle claimed shows anything but the idle bus
- *             ($FFFF, RWB high, SYNC low): a card would see an access no cycle
+ *             (the last access's address with A14 and A15 high, RWB high, SYNC low): a card would see an access no cycle
  *             made, or one access twice
  *   CLAIM     a period an external cycle claimed doesn't show its access
  *   RDY       RDY was low as PHI2 fell, and the next period isn't the same

@@ -36,7 +36,7 @@ struct BusBit {
   uint8_t bit;
 };
 
-static const BusBit DEV_ADDRESS[16] = {
+static constexpr BusBit DEV_ADDRESS[16] = {
   {BUS_GPIO6, 3},  {BUS_GPIO9, 4},  {BUS_GPIO9, 5},  {BUS_GPIO9, 6},   // A0-A3
   {BUS_GPIO9, 8},  {BUS_GPIO7, 10}, {BUS_GPIO7, 17}, {BUS_GPIO7, 16},  // A4-A7
   {BUS_GPIO7, 11}, {BUS_GPIO7, 0},  {BUS_GPIO7, 2},  {BUS_GPIO7, 1},   // A8-A11

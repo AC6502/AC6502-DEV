@@ -140,7 +140,7 @@ void RTCCard::write(uint16_t address, uint8_t value) {
       markUserTimeWrite();
       break;
     case 0x07:
-      userCentury = value;
+      userCentury = value & 0x3F;  // bits 7 and 6 read back 0 on the real one
       markUserTimeWrite();
       break;
     case 0x08:

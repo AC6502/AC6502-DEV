@@ -37,6 +37,7 @@ static const char *const HELP[] = {
 bool Agent::ready() const { return waiting == W_NONE && cmd.settled(); }
 
 void Agent::feed(uint8_t byte) {
+  fedAt = hal_millis();
   if (byte == '\r') return;
   if (byte == '\n') {
     line[length] = 0;
@@ -52,6 +53,11 @@ void Agent::feed(uint8_t byte) {
 
 void Agent::service() {
   if (waiting != W_NONE && cmd.settled()) finished();
+  if ((length || overflow) && ready() && hal_millis() - fedAt > lineMs) {
+    length = 0;
+    overflow = false;
+    failWith("bad", "The line never ended.");
+  }
 }
 
 //

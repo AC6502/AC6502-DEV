@@ -244,8 +244,10 @@ void DevBoard::rise() {
   if (!claimed && !continuing) {
     if (selects || !seen.read) {
       fault(RULE_IDLE, "a card sees $%04X %s, which no cycle made", seen.address, seen.read ? "read" : "write");
-    } else if (seen.address != 0xFFFF || seen.sync) {
-      fault(RULE_IDLE, "the idle bus shows $%04X%s, not $FFFF", seen.address, seen.sync ? " with SYNC" : "");
+    } else if (seen.address != (now_.address | 0xC000) || seen.sync) {
+      // $FFFF before the first access: now_ starts there.
+      fault(RULE_IDLE, "the idle bus shows $%04X%s after an access at $%04X, not $%04X", seen.address, seen.sync ? " with SYNC" : "",
+            now_.address, now_.address | 0xC000);
     }
   }
 

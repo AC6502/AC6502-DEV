@@ -1,0 +1,30 @@
+{
+  "title": "DB Controller 1.0.2 before its release: the 65C22's extra counts on the Backplane, and the moved cycles",
+  "machine": "DEV",
+  "boards": [
+    {
+      "board": "DEV Board",
+      "rev": "1.0",
+      "repo": "DEV",
+      "note": "its own Teensy 4.1, one 8 MB PSRAM chip on the larger (second) footprint; the SD card DBCONTROL; nothing in J4"
+    },
+    {
+      "board": "Backplane",
+      "rev": "1.0",
+      "repo": "COB",
+      "note": "on its ribbon from the DEV Board's J5"
+    },
+    {
+      "board": "GPIO Card",
+      "rev": "1.0",
+      "repo": "COB",
+      "note": "on the Backplane, the only card, at IO 6; then in the DEV Board's J4 with the ribbon off J5, for the last three runs"
+    }
+  ],
+  "parts": "Nothing at IO 8. No scope probes",
+  "supply": "the Teensy's USB from the Mac",
+  "jumpers": "not checked this session",
+  "clock": "1 MHz",
+  "rom": "BIOS 1.9 from the SD card's ROMs/BIOS.bin",
+  "conclusion": "Parking the bus beside the last access, and not at $FFFF, ends the 65C22's extra counts in dev-via: 0 pairs of 256 in every run, on the Backplane and in J4, and 256 of 256 with $FFFF put back (AC6502-DEV issue #2). A stricter test still gains one or two counts in 20 writes on the Backplane, and none in J4. A BIOS start has no late batches now, and its 144,100 moved cycles are the BIOS polling the 65C22 on the bus (issue #4). The century register keeps six bits (issue #6). Left on the board: the 1.0.2 release. NOTES.md has the runs."
+}

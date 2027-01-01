@@ -18,6 +18,9 @@
 #include "Output.h"
 
 #define AGENT_LINE_MAX 1100    // `data OFFSET` and 512 hex digits, with room
+// A line whose end hasn't come this long after its last byte is refused, so a
+// lost line end can't make the next command part of it.
+#define AGENT_LINE_MS 5000
 
 class Agent {
   public:
@@ -25,8 +28,10 @@ class Agent {
 
     bool ready() const;           // ready for the next byte
     void feed(uint8_t byte);
-    void service();               // loop(): a command ending
+    void service();               // loop(): a command ending, or a line that never does
     bool answering() const { return waiting != W_NONE; }   // a command's answer still to come
+
+    uint32_t lineMs = AGENT_LINE_MS;   // the tests shorten it
 
     // One line, as if it had arrived: for the network and the tests.
     void execute(char *line);
@@ -39,6 +44,7 @@ class Agent {
     char line[AGENT_LINE_MAX + 1];
     uint32_t length = 0;
     bool overflow = false;
+    uint32_t fedAt = 0;           // when its last byte came
     Waiting waiting = W_NONE;
     uint32_t traceBefore = 0;
 

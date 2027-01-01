@@ -1,0 +1,10 @@
+DB Controller 1.0.2, B2 with the bus log
+  the last turn, by the DEV's record: near 126 periods, counted 127; read 126 periods, counted 125
+run 1: the 65C22 counted quiet 83, far 126, near 126 to 128, read 125
+  the last turn, by the DEV's record: near 126 periods, counted 127; read 126 periods, counted 125
+run 2: the 65C22 counted quiet 83, far 126, near 126 to 127, read 125
+  the last turn, by the DEV's record: near 126 periods, counted 126; read 126 periods, counted 125
+run 3: the 65C22 counted quiet 83, far 126, near 126 to 128, read 125
+  the last turn, by the DEV's record: near 126 periods, counted 127; read 126 periods, counted 125
+run 4: the 65C22 counted quiet 83, far 126, near 126 to 128, read 125
+The counts differ.

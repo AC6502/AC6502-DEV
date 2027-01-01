@@ -1,0 +1,4 @@
+DB Controller 1.0.2, B2: 1.0.2, parking writes two ports
+run 1: the 65C22 counted quiet 83, far 84, near 81 to 85, read 83
+run 2: the 65C22 counted quiet 83, far 84, near 81 to 85, read 83
+The counts differ.

@@ -99,9 +99,36 @@ FASTRUN void BusPins::putAccess(uint16_t address, uint8_t ctrl, uint8_t data) {
   }
 }
 
+// The idle address is the last access's with A14 and A15 high: no card's IO
+// window, and after an access to one only A14 changes. Parked at $FFFF, as it
+// was up to 1.0.1, an access to $9C00 switched twelve address lines and the
+// idle after it switched them back, and a 65C22 at the end of a ribbon counted
+// PHI2 wrong (AC6502-DEV issue #2). Only the ports those lines are on are
+// written.
+static constexpr uint32_t idleLines(uint8_t port) {
+  return (DEV_ADDRESS[14].port == port ? 1u << DEV_ADDRESS[14].bit : 0u) |
+         (DEV_ADDRESS[15].port == port ? 1u << DEV_ADDRESS[15].bit : 0u) | (port == BUS_GPIO7 ? DEV_RWB_MASK : 0u);
+}
+
+template <uint8_t PORT> inline void BusPins::idlePort() {
+  constexpr uint32_t up = idleLines(PORT), down = PORT == BUS_GPIO7 ? DEV_SYNC_MASK : 0u;
+  if (!(up | down)) return;
+  const uint32_t v = (dr[PORT] | up) & ~down;
+  busWritePort(PORT, dr[PORT], v);
+  dr[PORT] = v;
+}
+
 FASTRUN void BusPins::putIdle() {
   dataPinsIn();
+#ifdef DBC_IDLE_FFFF   // a test build, to compare with: never the release
   put(0xFFFF, true, false, 0, resbHigh());
+#else
+  busSpendPinCode();
+  idlePort<BUS_GPIO6>();
+  idlePort<BUS_GPIO7>();
+  idlePort<BUS_GPIO8>();
+  idlePort<BUS_GPIO9>();
+#endif
 }
 
 void BusPins::putResb(bool high) {

@@ -1,6 +1,6 @@
 # DB Controller
 
-**The DEV Board's firmware, version 1.0.1, tested on the board.** It has passed the bench tests with cards on the bus, Ethernet and
+**The DEV Board's firmware, version 1.0.2, tested on the board.** It has passed the bench tests with cards on the bus, Ethernet and
 the page, and a whole DEV on BIOS 1.8: a USB keyboard and an Xbox controller, a flat cart and a banked one from the SD
 card, and a file, a setting and the time kept across a power-off. The bench scripts are in [`bench/`](bench/README.md),
 and every run is in AC6502-DEV's [bench log](../../Bench/LOG.md).
@@ -57,7 +57,7 @@ on the larger footprint, has been tried on the board.
 one of the Teensy's hardware timers and never waits for the code. The core runs a few cycles ahead of it, in
 short bursts from a timer interrupt, and a cycle that goes to a real card waits for its own `PHI2` period: the
 address goes out while `PHI2` is low, a read's byte is taken before `PHI2` falls, and the bus goes back to an
-idle address before `PHI2` rises again. If the code is ever too late for a cycle's period, the cycle goes on the
+idle address, where no card has an IO window, before `PHI2` rises again. If the code is ever too late for a cycle's period, the cycle goes on the
 next one, and to the cards it looks like a CPU held for a cycle by `RDY`. Run, Stop and Step stop `PHI2` with the
 core, and slow clocks down to 1 Hz never hold the Teensy up.
 [`BusRunner.h`](lib/bus/BusRunner.h) and [`timing.h`](lib/bus/timing.h) give the rules and the figures. The
@@ -106,7 +106,7 @@ changing `page.html`, run `html/build.py`; the tests fail while `page.c` is out 
 
 ## On the DEV Board
 
-**`DB Controller.hex`** in this folder is the release, version 1.0.1, built with the network. Open it in PJRC's
+**`DB Controller.hex`** in this folder is the release, version 1.0.2, built with the network. Open it in PJRC's
 Teensy Loader app, which comes with Teensyduino, and press the Teensy's button: it is written, and the app sets the
 board's clock to the computer's local time. Or build and upload it with PlatformIO, as below. A new release is
 built with `pio run -e devboard` and copied over the tracked file from `.pio/build/devboard/firmware.hex`.
@@ -204,6 +204,18 @@ each problem it finds as a sentence. On the DEV Board's own Teensy with nothing 
 held, nothing moved, the core 3,000 clocks ahead at least, `PHI2` within 21 clocks of its schedule, the core and
 the bus 77–81% of the CPU.
 
+## Known limits
+
+- **A 65C22 on a Backplane can count a little fast.** With the GPIO Card on a Backplane, on J5's ribbon, 20 writes in a
+  row to a card added one or two counts to its timer (2027-01-01). Reads added none. In the DEV Board's own slot, J4,
+  the count is exact, so put a card that times with `PHI2` there. Up to 1.0.1 it was far worse: one count or more for
+  nearly every pair of reads on the Backplane.
+- **A program that uses a card on the bus without a break runs a little slow.** The core can't run ahead of `PHI2` then, so
+  every 100 µs it stops for 20 µs to let the rest of the firmware run. To the cards it looks like a CPU held by `RDY`. A
+  loop of reads and writes ran at 96% of 1 MHz. A program that uses only the stand-ins inside the Teensy isn't slowed.
+- **Loading a program, a cart or a ROM holds the 6502** while the SD card is read, for about 1.5 ms with a short program,
+  so that its memory changes at one moment.
+
 ## Controlling it
 
 The Teensy shows the computer three USB serial ports:
@@ -216,7 +228,8 @@ The Teensy shows the computer three USB serial ports:
 
 Both control ports and the network call the same commands, so none can do what the others can't. Every answer on the agent
 port is one line: `{"ok":true,...}`, or `{"ok":false,"error":WORD,"message":SENTENCE}`. A command that takes effect
-later (run, stop, a step, a change of clock) answers when it has.
+later (run, stop, a step, a change of clock) answers when it has. A line whose end hasn't come five seconds after its
+last character is refused, so a line cut short can't become part of the next command.
 
 | Command | Menu key | Agent line | Answer |
 |---|---|---|---|

@@ -1,0 +1,4 @@
+DB Controller 1.0.2, 1.0.2, the card in the DEV Board's J4, no ribbon
+run 1: the 65C22 counted quiet 83, far 83, near 83, read 83
+run 2: the 65C22 counted quiet 83, far 83, near 83, read 83
+Every kind counted the same.

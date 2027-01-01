@@ -10,7 +10,7 @@
 ;   read the latch (D0 1), then VRAM data over D0 1
 ;
 ; Between two accesses only internal cycles run (the program and its stack are
-; inside the DEV), which leave the bus idle at $FFFF; on the board's first
+; inside the DEV), which leave the bus idle with A14 high; on the board's first
 ; capture (2026-12-08) D0 held the last byte driven through them. Each card is
 ; read once over a held 0 and once over a held 1: a card that drives D0 shows
 ; an edge one way or the other, and one that doesn't reads back what was held.
